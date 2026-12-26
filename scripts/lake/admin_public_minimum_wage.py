@@ -1,13 +1,13 @@
-"""admin_public / umr -- Indonesian minimum wages 2026 (UMP per province, UMK per kab/kota).
+"""admin_public / minimum_wage -- Indonesian minimum wages 2026 (one per province, plus cities and regencies that set their own).
 
-Run:  C:\\dev\\hargawajar\\.venv\\Scripts\\python.exe C:\\dev\\hargawajar\\scripts\\lake\\admin_public_umr.py
+Run:  python scripts/lake/admin_public_minimum_wage.py
       (add --no-download to rebuild the CSVs from the pages already saved in raw\\)
 
 What it does
-1. Downloads every source page into data\\lake\\admin_public\\umr\\raw\\ (skips files that already
+1. Downloads every source page into data\\lake\\admin_public\\minimum_wage\\raw\\ (skips files that already
    exist, writes .part then renames, >= 1.1 s between requests per host, UA hargawajar-research/0.1,
    stops on a host after 403/429).
-2. Rebuilds umr_2026_full.csv (and umr_history.csv) by PARSING the saved pages.  No value is typed
+2. Rebuilds minimum_wage_2026_full.csv (and minimum_wage_history.csv) by PARSING the saved pages.  No value is typed
    in by hand: the FALLBACK table at the bottom of the source registry is empty on purpose.
 
 Rules applied to values
@@ -18,13 +18,13 @@ Rules applied to values
 - If sources differ by more than 1 rupiah for the same region, one row per distinct value is kept
   and conflict=1 is set on all of them (rows of one region are ordered most-corroborated value
   first).  Otherwise one row with conflict=0.  source_url is the best-priority source of that value.
-- Priority of sources: 1 official documents (Permenaker 16/2026 lampiran, Kepgub PDF, pemprov
+- Priority of sources: 1 official documents (Permenaker 16/2026 annex, Kepgub PDF, pemprov
   sites), 2 detik.com, 3 databoks, 4 goodstats, 5 industry.co.id.
-- Outputs: umr_2026_full.csv, umr_2026_no_umk.csv (kab/kota without own UMK, for the 514
-  accounting), umr_history.csv (UMP 2012-2025 from databoks/BPS + whatever 2025 UMK the pages print).
-- goodstats lists EVERY kab/kota of a province, giving the provincial UMP for those without their
+- Outputs: minimum_wage_2026_full.csv, minimum_wage_2026_no_city_wage.csv (cities and regencies without their own wage, for the 514
+  accounting), minimum_wage_history.csv (UMP 2012-2025 from databoks/BPS + whatever 2025 UMK the pages print).
+- goodstats lists every city and regency of a province, giving the provincial UMP for those without their
   own UMK.  A row whose value is within 1 rupiah of that province's UMP is therefore NOT emitted as
-  a UMK row; it goes to umr_2026_no_umk.csv ("UMP applies") instead.
+  a UMK row; it goes to minimum_wage_2026_no_city_wage.csv ("UMP applies") instead.
 
 PDF text extraction needs `pypdf` (pip install pypdf into the venv; pure python).
 """
@@ -41,9 +41,9 @@ from bs4 import BeautifulSoup
 sys.path.insert(0, str(Path(__file__).parent))
 from admin_public_common import LAKE, download  # noqa: E402
 
-OUT = LAKE / "umr"
+OUT = LAKE / "minimum_wage"
 RAW = OUT / "raw"
-REF = Path(r"C:\dev\hargawajar\src\hargawajar\reference\umr_2026.csv")  # read-only cross-check
+REF = Path(__file__).resolve().parents[2] / "src/hargawajar/reference/minimum_wage_2026.csv"  # read-only cross-check
 
 PROVINCES = [
     "Aceh", "Sumatera Utara", "Sumatera Barat", "Riau", "Jambi", "Sumatera Selatan", "Bengkulu",
@@ -145,7 +145,7 @@ SOURCES: list[tuple[str, str, str | None, str]] = [
 
 
 
-# 2025 pages used only for umr_history.csv (secondary product)
+# 2025 pages used only for minimum_wage_history.csv (secondary product)
 HIST_SOURCES: list[tuple[str, str, str | None, str]] = [
     ("hist2025_goodstats_aceh.html", "goodstats", "Aceh", GS + "daftar-umk-aceh-2025-lVCi3"),
     ("hist2025_goodstats_sumut.html", "goodstats", "Sumatera Utara", GS + "simak-besaran-umk-sumatra-utara-2025-9n3EE"),
@@ -253,11 +253,11 @@ def p_goodstats(path, prov, url, parser="goodstats", year=2026):
     for i, ln in enumerate(lines):
         m = re.match(r"^(?:\d+\.\s*)?(.{2,60}?)\s*:\s*Rp\s?(" + NUM + r")\.?$", ln)
         if m:
-            rows.append(ob(year, "kabkota", prov, m.group(1), idr(m.group(2)), parser, url))
+            rows.append(ob(year, "city", prov, m.group(1), idr(m.group(2)), parser, url))
             continue
         m = re.match(r"^:\s*Rp\s?(" + NUM + r")\.?$", ln)      # name is a link on the previous line
         if m and i and re.match(r"^(Kota|Kab\.?|Kabupaten)\s+[A-Za-z .\-]{2,50}$", lines[i - 1]):
-            rows.append(ob(year, "kabkota", prov, lines[i - 1], idr(m.group(1)), parser, url))
+            rows.append(ob(year, "city", prov, lines[i - 1], idr(m.group(1)), parser, url))
     return rows
 
 
@@ -271,7 +271,7 @@ def p_detik_list(path, prov, url):
     for ln in html_lines(path):
         m = re.match(r"^(?:\d+\.\s*)?((?:Kota|Kab\.|Kabupaten)\s+.+?)\s+Rp\s?(" + NUM + r")[.S]*$", ln)
         if m:
-            rows.append(ob(2026, "kabkota", prov, m.group(1), idr(m.group(2)), "detik_list", url))
+            rows.append(ob(2026, "city", prov, m.group(1), idr(m.group(2)), "detik_list", url))
     return rows
 
 
@@ -281,7 +281,7 @@ def p_detik_diy(path, prov, url):
     for i, ln in enumerate(lines):
         m = re.match(r"^UMK Rp\s?(" + NUM + r")$", ln)
         if m and i >= 2 and re.match(r"^(Kota|Kabupaten)\s", lines[i - 2]):
-            rows.append(ob(2026, "kabkota", prov, lines[i - 2], idr(m.group(1)), "detik_diy", url))
+            rows.append(ob(2026, "city", prov, lines[i - 2], idr(m.group(1)), "detik_diy", url))
     return rows
 
 
@@ -295,7 +295,7 @@ def p_detik_sumut(path, prov, url):
             continue
         m = re.match(r"^\W*UMK (2025|2026):\s*Rp\s?(" + NUM + r")\s*$", ln)
         if m and cur:
-            rows.append(ob(int(m.group(1)), "kabkota", prov, cur, idr(m.group(2)), "detik_sumut", url))
+            rows.append(ob(int(m.group(1)), "city", prov, cur, idr(m.group(2)), "detik_sumut", url))
     return rows
 
 
@@ -306,8 +306,8 @@ def p_detik_ntb(path, prov, url):
         m = re.match(r"^\d+\.\s+((?:Kabupaten|Kota)\s+.+?):\s*dari\s+(?:Rp\s?)?(" + NUM + r")\s+menjadi\s+Rp\s?("
                      + NUM + r")$", ln)
         if m:
-            rows.append(ob(2025, "kabkota", prov, m.group(1), idr(m.group(2)), "detik_ntb", url))
-            rows.append(ob(2026, "kabkota", prov, m.group(1), idr(m.group(3)), "detik_ntb", url))
+            rows.append(ob(2025, "city", prov, m.group(1), idr(m.group(2)), "detik_ntb", url))
+            rows.append(ob(2026, "city", prov, m.group(1), idr(m.group(3)), "detik_ntb", url))
     return rows
 
 
@@ -326,7 +326,7 @@ def p_detik_jambi(path, prov, url):
             continue
         m = re.match(r"^[-\s]*UMK\s.{0,40}?Tahun 2026\s*=?\s*" + RP, ln)
         if m and cur:
-            rows.append(ob(2026, "kabkota", prov, cur, idr(m.group(1)), "detik_jambi", url))
+            rows.append(ob(2026, "city", prov, cur, idr(m.group(1)), "detik_jambi", url))
             cur = None
     return rows
 
@@ -369,7 +369,7 @@ def p_industry(path, prov, url):
                 rows.append(ob(2025, "province", p, p, idr(m.group(2)), "industry", url))
         m = re.match(r"^\((.+?)\) — Rp(" + NUM + r")$", ln)
         if m and prov_of(m.group(1)) and re.match(r"^(Kota|Kabupaten)\s", lines[i - 1]):
-            rows.append(ob(2026, "kabkota", prov_of(m.group(1)), lines[i - 1], idr(m.group(2)), "industry", url))
+            rows.append(ob(2026, "city", prov_of(m.group(1)), lines[i - 1], idr(m.group(2)), "industry", url))
     return rows
 
 
@@ -382,7 +382,7 @@ def p_jatengprov(path, prov, url):
         vals = [c for c in cells if re.fullmatch(NUM, c)]
         names = [c for c in cells if re.match(r"^(Kab\.|Kabupaten|Kota)\s", c)]
         if len(vals) == 1 and len(names) == 1:
-            rows.append(ob(2026, "kabkota", prov, names[0], idr(vals[0]), "jatengprov", url))
+            rows.append(ob(2026, "city", prov, names[0], idr(vals[0]), "jatengprov", url))
         elif len(vals) == 1 and any(re.search(r"\bUMP\b|Provinsi", c) for c in cells):
             rows.append(ob(2026, "province", prov, prov, idr(vals[0]), "jatengprov", url))
     return rows
@@ -394,8 +394,8 @@ def p_kepgub_banten(path, prov, url):
     for ln in pdf_lines(path):
         m = re.match(r"^\d+\.\s+((?:Kabupaten|Kota)\s+.+?)\s+Rp(" + NUM + r")\s+Rp(" + NUM + r")\s+[\d,]+%$", ln)
         if m:
-            rows.append(ob(2026, "kabkota", prov, m.group(1), idr(m.group(2)), "kepgub_banten", url))
-            rows.append(ob(2025, "kabkota", prov, m.group(1), idr(m.group(3)), "kepgub_banten", url))
+            rows.append(ob(2026, "city", prov, m.group(1), idr(m.group(2)), "kepgub_banten", url))
+            rows.append(ob(2025, "city", prov, m.group(1), idr(m.group(3)), "kepgub_banten", url))
     return rows
 
 
@@ -409,17 +409,17 @@ def p_denpasar(path, prov, url):
             on = False
         m = re.match(r"^\d+\.\s+([A-Za-z ]+?)\s+(" + NUM + r")$", ln)
         if on and m:
-            rows.append(ob(2026, "kabkota", prov, m.group(1), idr(m.group(2)), "denpasar", url))
+            rows.append(ob(2026, "city", prov, m.group(1), idr(m.group(2)), "denpasar", url))
     return rows
 
 
 def p_permenaker(path, prov, url):
-    """Lampiran Permenaker 16/2026: kab/kota whose 2026 minimum wage exceeds Rp3,500,000.
+    """Annex of Permenaker 16/2026: city/regency whose 2026 minimum wage exceeds Rp3,500,000.
 
-    * UMK row  = a kab/kota entry carrying exactly two amounts: the UMK and the same value rounded
-      up to the next Rp100,000 (column 5 of the lampiran).
+    * UMK row  = a city/regency entry carrying exactly two amounts: the UMK and the same value rounded
+      up to the next Rp100,000 (column 5 of the annex).
     * Entries inside a merged 'Tidak ditetapkan UMK, sehingga menggunakan UMP ...' cell carry zero
-      or one amount; they are returned with level='noumk' (no value) for umr_2026_no_umk.csv.
+      or one amount; they are returned with level='noumk' (no value) for minimum_wage_2026_no_city_wage.csv.
     * A UMP quoted in such a merged cell is emitted as a province row only when the extracted text
       keeps it intact, i.e. '... sebagai acuan sebesar Rp<ump> Rp<ump rounded up to 100,000>'.
     """
@@ -474,7 +474,7 @@ def p_permenaker(path, prov, url):
             continue
         umk, up = idr(amounts.group(1)), idr(amounts.group(2))
         if cur_prov and up % 100000 == 0 and 0 <= up - umk < 100000:
-            rows.append(ob(2026, "kabkota", cur_prov, name, umk, "permenaker", url))
+            rows.append(ob(2026, "city", cur_prov, name, umk, "permenaker", url))
     flush_noumk()
     text = " ".join(lines)
     for m in re.finditer(r"UMP\s+((?:[A-Z][a-z]+\s+){1,6}?)sebagai\s+acuan\s+sebesar\s+Rp(" + NUM + r")\s+Rp("
@@ -530,7 +530,7 @@ def parse_all(sources, year_override=None) -> list[dict]:
 
 
 def resolve_names(obs: list[dict]) -> list[dict]:
-    """Attach kind (kab/kota) + bare key; bare names borrow the kind from other sources."""
+    """Attach kind (city/regency) + bare key; bare names borrow the kind from other sources."""
     for r in obs:
         if r["level"] == "province":
             r["kind"], r["bare"], r["key"] = "prov", r["province"], r["province"]
@@ -546,7 +546,7 @@ def resolve_names(obs: list[dict]) -> list[dict]:
         if r["level"] != "province" and r["kind"] is None:
             ks = kinds.get((r["province"], r["key"]), set())
             if len(ks) != 1:
-                print(f"  DROPPED (kab/kota ambiguous or unknown): {r['province']} / {r['name']} from {r['file']}")
+                print(f"  DROPPED (city/regency ambiguous or unknown): {r['province']} / {r['name']} from {r['file']}")
                 continue
             r["kind"] = next(iter(ks))
         out.append(r)
@@ -591,7 +591,7 @@ def build() -> None:
         obs += resolve_names([dict(ob(2026, lvl, prov, name, float(wage), "fallback", url), file="FALLBACK")])
     hist_obs = [r for r in obs if r["year"] != 2026]
     pdf_noumk = {(r["province"], r["kind"], r["key"]): r for r in obs if r["level"] == "noumk"}
-    # provinces whose UMP exceeds Rp3.5 jt appear in the lampiran with ALL their kab/kota
+    # provinces whose UMP exceeds Rp3.5 jt appear in the annex with ALL their city/regency
     pdf_provs = {r["province"] for r in obs if r["level"] == "noumk"}
     obs = [r for r in obs if r["year"] == 2026 and r["level"] != "noumk"]
 
@@ -604,12 +604,12 @@ def build() -> None:
         if lvl == "province":
             ump_vals[prov] = [rnd(c[0]["value"]) for c in cluster(rows)]
 
-    # ---- kab/kota listed at the UMP value by goodstats/databoks => "UMP applies" ---------
+    # ---- city/regency listed at the UMP value by goodstats/databoks => "UMP applies" ---------
     def at_ump(r):
         return any(abs(rnd(r["value"]) - u) <= 1 for u in ump_vals.get(r["province"], []))
     no_umk, kept, flags = {}, defaultdict(list), []
     for k, rows in by.items():
-        if k[0] == "kabkota":
+        if k[0] == "city":
             real = [r for r in rows if not (r["parser"] in ("goodstats", "databoks") and at_ump(r))]
             follow = [r for r in rows if r not in real]
             if real:
@@ -638,7 +638,7 @@ def build() -> None:
     for r in out:
         if not 2_000_000 <= r["wage_idr"] <= 7_000_000:
             flags.append(f"OUT OF RANGE 2-7 jt: {r['province']} / {r['name']} = {r['wage_idr']}")
-        if r["level"] == "kabkota" and ump_vals.get(r["province"]) and r["wage_idr"] < min(ump_vals[r["province"]]) - 1:
+        if r["level"] == "city" and ump_vals.get(r["province"]) and r["wage_idr"] < min(ump_vals[r["province"]]) - 1:
             flags.append(f"UMK < UMP: {r['province']} / {r['name']} = {r['wage_idr']} (UMP {ump_vals[r['province']]})")
     missing = [p for p in PROVINCES if not ump_vals.get(p)]
     if missing:
@@ -646,12 +646,12 @@ def build() -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     cols = ["level", "province", "name", "wage_idr", "source_url", "conflict"]
-    with open(OUT / "umr_2026_full.csv", "w", newline="", encoding="utf-8") as f:
+    with open(OUT / "minimum_wage_2026_full.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(out)
     # union of the two "no own UMK" lists: goodstats rows at the UMP value + Permenaker merged cells
-    have = {(k[1], k[2], k[3]) for k in kept if k[0] == "kabkota"}
+    have = {(k[1], k[2], k[3]) for k in kept if k[0] == "city"}
     nu = {}
     for k, r in no_umk.items():
         nu[(k[1], k[2], k[3])] = [r["province"], display(r), rnd(r["value"]), r["url"], "", ""]
@@ -665,19 +665,19 @@ def build() -> None:
             nu[k3] = [r["province"], display(r), "", "", r["url"], ""]
     for k3, row in nu.items():
         if row[0] in pdf_provs and not row[4]:
-            row[5] = "listed by goodstats only; absent from the Permenaker 16/2026 lampiran list for this province"
+            row[5] = "listed by goodstats only; absent from the Permenaker 16/2026 annex list for this province"
     no_rows = sorted(nu.values(), key=lambda r: (order[r[0]], r[1]))
-    with open(OUT / "umr_2026_no_umk.csv", "w", newline="", encoding="utf-8") as f:
+    with open(OUT / "minimum_wage_2026_no_city_wage.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["province", "name", "ump_value_listed_idr", "source_url_goodstats", "source_url_permenaker", "note"])
         w.writerows(no_rows)
 
     # ---- report --------------------------------------------------------------------------
-    kk = [r for r in out if r["level"] == "kabkota"]
-    print(f"\numr_2026_full.csv: {len(out)} rows = {sum(r['level'] == 'province' for r in out)} province rows "
-          f"({len(ump_vals)} provinces) + {len(kk)} kab/kota rows "
-          f"({len({(r['province'], r['name']) for r in kk})} distinct kab/kota)")
-    print(f"umr_2026_no_umk.csv: {len(no_rows)} kab/kota without their own UMK (UMP applies): "
+    kk = [r for r in out if r["level"] == "city"]
+    print(f"\nminimum_wage_2026_full.csv: {len(out)} rows = {sum(r['level'] == 'province' for r in out)} province rows "
+          f"({len(ump_vals)} provinces) + {len(kk)} city/regency rows "
+          f"({len({(r['province'], r['name']) for r in kk})} distinct city/regency)")
+    print(f"minimum_wage_2026_no_city_wage.csv: {len(no_rows)} city/regency without their own UMK (UMP applies): "
           f"{len(no_umk)} listed by goodstats at the UMP value, {len(pdf_noumk)} in Permenaker merged cells")
     for r in no_rows:
         if r[5]:
@@ -697,7 +697,7 @@ def build() -> None:
     for x in flags or ["  none"]:
         print("  " + x.strip())
     if REF.exists():
-        print("\nCROSS-CHECK against src\\hargawajar\\reference\\umr_2026.csv:")
+        print("\nCROSS-CHECK against src\\hargawajar\\reference/minimum_wage_2026.csv:")
         mine = defaultdict(set)
         for r in out:
             mine[(r["level"], r["province"], r["name"])].add(r["wage_idr"])
@@ -718,7 +718,7 @@ def build() -> None:
 
 
 def build_history(extra: list[dict]) -> None:
-    """umr_history.csv: 2025 values that happen to be printed in the fetched pages."""
+    """minimum_wage_history.csv: 2025 values that happen to be printed in the fetched pages."""
     print("\nParsing history sources")
     obs = resolve_names(parse_all(HIST_SOURCES, year_override=2025)) + extra
     ump = defaultdict(list)
@@ -727,13 +727,13 @@ def build_history(extra: list[dict]) -> None:
             ump[(r["year"], r["province"])].append(rnd(r["value"]))
     floor = defaultdict(int)                           # value repeated on one goodstats page
     for r in obs:
-        if r["level"] == "kabkota" and r["parser"] == "goodstats":
+        if r["level"] == "city" and r["parser"] == "goodstats":
             floor[(r["file"], rnd(r["value"]))] += 1
     by = defaultdict(list)
     for r in obs:
         if r["level"] == "noumk":
             continue
-        if r["level"] == "kabkota" and r["parser"] == "goodstats" and (
+        if r["level"] == "city" and r["parser"] == "goodstats" and (
                 floor[(r["file"], rnd(r["value"]))] >= 3 or any(
                     abs(rnd(r["value"]) - u) <= 1 for u in ump.get((r["year"], r["province"]), []))):
             continue                                   # listed at the UMP: no own UMK that year
@@ -745,13 +745,13 @@ def build_history(extra: list[dict]) -> None:
             b = pick(c)
             rows.append([b["year"], b["level"], b["province"], display(b), rnd(b["value"]), b["url"]])
     rows.sort(key=lambda r: (r[0], r[1] != "province", order[r[2]], r[3]))
-    with open(OUT / "umr_history.csv", "w", newline="", encoding="utf-8") as f:
+    with open(OUT / "minimum_wage_history.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["year", "level", "province", "name", "wage_idr", "source_url"])
         w.writerows(rows)
-    print(f"umr_history.csv: {len(rows)} rows; "
+    print(f"minimum_wage_history.csv: {len(rows)} rows; "
           f"{sum(r[1] == 'province' for r in rows)} province rows, "
-          f"{sum(r[1] == 'kabkota' for r in rows)} kab/kota rows, years {sorted({r[0] for r in rows})}")
+          f"{sum(r[1] == 'city' for r in rows)} city/regency rows, years {sorted({r[0] for r in rows})}")
 
 
 if __name__ == "__main__":

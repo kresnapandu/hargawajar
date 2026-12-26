@@ -96,6 +96,6 @@ def clean_text(html: str | None, limit: int = 2000) -> str | None:
     if not html:
         return None
     t = _TAG.sub(" ", html)
-    t = _PHONE.sub("[telp]", t)
+    t = _PHONE.sub("[phone]", t)
     t = _EMAIL.sub("[email]", t)
     return _WS.sub(" ", t).strip()[:limit] or None

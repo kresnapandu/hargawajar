@@ -11,9 +11,9 @@ from .base import Blocked, Fetcher
 # Share of each segment in one crawl round, so shophouses/land/rentals are not drowned out
 # by houses for sale, which are far more numerous.
 DEFAULT_MIX = {
-    ("jual", "rumah"): 0.26, ("jual", "apartemen"): 0.12, ("jual", "ruko"): 0.08,
-    ("jual", "tanah"): 0.10, ("sewa", "rumah"): 0.14, ("sewa", "apartemen"): 0.14,
-    ("sewa", "ruko"): 0.12, ("sewa", "tanah"): 0.04,
+    ("sale", "house"): 0.26, ("sale", "apartment"): 0.12, ("sale", "shophouse"): 0.08,
+    ("sale", "land"): 0.10, ("rent", "house"): 0.14, ("rent", "apartment"): 0.14,
+    ("rent", "shophouse"): 0.12, ("rent", "land"): 0.04,
 }
 
 

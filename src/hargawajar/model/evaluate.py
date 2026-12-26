@@ -37,12 +37,12 @@ def folds(d, how):
 def lgbm(tr, te, znt, cats):
     from .train import _fit, _weights
     out = pd.DataFrame(index=te.index, columns=COLS, dtype=float)
-    for lt in ("jual", "sewa"):
+    for lt in ("sale", "rent"):
         a = tr[tr.listing_type == lt].reset_index(drop=True)
         b = te[te.listing_type == lt].copy()
         a[NB_FEATURES] = neighbor_features(a, a, leave_one_out=True)
         b[NB_FEATURES] = neighbor_features(a, b, leave_one_out=False)
-        if lt == "jual":
+        if lt == "sale":
             z = znt.copy()
             z[NB_FEATURES] = neighbor_features(a, z, leave_one_out=False)
             a = pd.concat([a, z], ignore_index=True)

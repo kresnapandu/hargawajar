@@ -11,7 +11,7 @@ Stages (resumable):
 
 No personal data is stored: phone numbers, branch/officer contact fields and image URLs are dropped.
 
-Usage:  python gt_transactions_mandiri_lelang.py [--stage list|detail|build|all] [--max-pages N] [--max-details N]
+Usage:  python gt_transactions_mandiri_auctions.py [--stage list|detail|build|all] [--max-pages N] [--max-details N]
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ import requests
 
 API = "https://lelang.bankmandiri.co.id/weblelang/api/public"
 UA = "hargawajar-research/0.1"
-OUT = Path(r"C:\dev\hargawajar\data\lake\gt_transactions\mandiri_lelang")
+OUT = Path(__file__).resolve().parents[2] / "data/lake/gt_transactions/mandiri_lelang"
 DELAY = 1.2
 SIZE = 100
 

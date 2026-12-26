@@ -4,8 +4,8 @@ Findings (Dec 2026):
 - robots.txt only disallows /api, /eflyer, /listing/suburb, etc.; /properti/... is allowed.
 - JSON-LD `Product` (price) + `Place` (city, province; `geo` is usually null). "Specification" table:
   Building Size, Land Size, Certificate, Bedroom, Bathroom, Carport. The rent period is in the price text
-  ("IDR 50000000 Yearly"). The category is in the section heading ("Rumah for Sale in ..."); shophouses (ruko)
-  fall under "Komersial"/"Kantor", so they are accepted only when the listing title mentions ruko. There is no structured district; coordinates are almost never present.
+  ("IDR 50000000 Yearly"). The category is in the section heading ("Rumah for Sale in ..."); shophouses
+  fall under "Komersial"/"Kantor", so they are accepted only when the listing title mentions one. There is no structured district; coordinates are almost never present.
 - The sitemap also contains agent pages: ignored, and the seller name in JSON-LD is not read.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ SITEMAP_INDEX = "https://www.raywhite.co.id/sitemap.xml"
 _DETAIL = re.compile(r"^https://www\.raywhite\.co\.id/properti/(\d+)/([^/?#]+)$")
 _HEAD = re.compile(r">\s*([A-Za-z][A-Za-z ]{2,30}?)\s+for\s+(Sale|Rent)\s+in\b", re.I)
 _RUKO_TITLE = re.compile(r"\bruko\b|\brukan\b|shop\s*house", re.I)
-_TYPE = {"rumah": "rumah", "ruko": "ruko", "tanah": "tanah", "apartemen": "apartemen", "apartment": "apartemen"}
+_TYPE = {"rumah": "house", "ruko": "shophouse", "tanah": "land", "apartemen": "apartment", "apartment": "apartment"}
 _SPEC = re.compile(r"(Building Size|Land Size|Certificate|Bedroom|Bathroom|Carport|Floor|Electricity)\s*\|?\s*:\s*([^|]*)")
 _PERIOD = re.compile(r"IDR\s*[\d.,]+\s*(Yearly|Monthly|Weekly|Daily)", re.I)
 _TAG = re.compile(r"<[^>]+>")
@@ -61,7 +61,7 @@ def parse(url: str, html: str) -> dict | None:
     head = _HEAD.search(html)
     if not head:
         return None
-    listing_type = "jual" if head.group(2).lower() == "sale" else "sewa"
+    listing_type = "sale" if head.group(2).lower() == "sale" else "rent"
     nodes = ld_json(html)
     product = next((n for n in nodes if has_type(n, "Product")), None)
     place = next((n for n in nodes if has_type(n, "Place")), {})
@@ -69,12 +69,12 @@ def parse(url: str, html: str) -> dict | None:
         return None
     ptype = _TYPE.get(head.group(1).strip().lower())
     if not ptype and _RUKO_TITLE.search(str(product.get("name") or "")):
-        ptype = "ruko"          # this portal files ruko under "Komersial"/"Kantor"
+        ptype = "shophouse"          # this portal files shophouses under "Komersial"/"Kantor"
     if not ptype:
         return None
     price = num((product.get("offers") or {}).get("price"))
     period = None
-    if listing_type == "sewa":
+    if listing_type == "rent":
         m = _PERIOD.search(_TAG.sub(" ", html))
         period = period_from_text(m.group(1)) if m else None
         price = per_year(price, period)

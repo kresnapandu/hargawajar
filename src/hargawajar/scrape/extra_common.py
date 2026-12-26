@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
 
-PROPERTY_TYPES = ("rumah", "apartemen", "ruko", "tanah")
+PROPERTY_TYPES = ("house", "apartment", "shophouse", "land")
 PERIOD_MONTHS = {"daily": 1 / 30, "weekly": 7 / 30, "monthly": 1, "yearly": 12}
 
 _LOC_BLOCK = re.compile(r"<url>(.*?)</url>", re.S)

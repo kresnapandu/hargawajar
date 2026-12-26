@@ -12,9 +12,9 @@ def report():
         P = oof(how)
         P["blend"] = (P["lgbm"] + P["gnn"]) / 2
         ape = {m: abs(np.expm1(p[:, 1] - y)) for m, p in P.items()}
-        groups = {f"{lt}/all": d.listing_type == lt for lt in ("jual", "sewa")}
+        groups = {f"{lt}/all": d.listing_type == lt for lt in ("sale", "rent")}
         groups |= {f"{lt}/{pt}": (d.listing_type == lt) & (d.property_type == pt)
-                   for lt in ("jual", "sewa") for pt in ("rumah", "apartemen", "ruko", "tanah")}
+                   for lt in ("sale", "rent") for pt in ("house", "apartment", "shophouse", "land")}
         groups |= {"Pinhome only": d.source == "pinhome", "other portals": d.source != "pinhome"}
         print(f"\n== {how} test (median error % | within ±20%)")
         print(pd.DataFrame({g: {"n": int(m.sum())} | {k: f"{np.median(a[m]) * 100:.1f} | {(a[m] <= .2).mean() * 100:.0f}" for k, a in ape.items()}

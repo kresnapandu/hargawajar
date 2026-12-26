@@ -67,7 +67,7 @@ def train(fresh: bool = False):
             "categories": categories, "segments": {}, "segments_new_area": {}, "conformal": {}}
 
     cv = {how: oof(how, fresh) for how in ("random", "spatial")}
-    for lt in ("jual", "sewa"):
+    for lt in ("sale", "rent"):
         rows = (data["listing_type"] == lt).to_numpy()
         df = data[rows].reset_index(drop=True)
         mix = {h: ((1 - GNN_WEIGHT) * p["lgbm"] + GNN_WEIGHT * p["gnn"])[rows] for h, p in cv.items()}
@@ -83,7 +83,7 @@ def train(fresh: bool = False):
 
         df[NB_FEATURES] = neighbor_features(df, df, leave_one_out=True)
         full = df
-        if lt == "jual" and len(znt):
+        if lt == "sale" and len(znt):
             extra = znt.copy()
             extra[NB_FEATURES] = neighbor_features(df, extra, leave_one_out=False)
             full = pd.concat([df, extra], ignore_index=True)

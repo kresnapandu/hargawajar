@@ -33,14 +33,14 @@ SITEMAP_INDEXES = [
 ]
 _DETAIL = re.compile(r"^https://www\.99\.co/id/properti/([a-z-]+?)-(dijual|disewa)-[^/?#]*$")
 _NEXT = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
-_TYPE = {"rumah": "rumah", "apartemen": "apartemen", "apartment": "apartemen", "ruko": "ruko", "tanah": "tanah"}
+_TYPE = {"rumah": "house", "apartemen": "apartment", "apartment": "apartment", "ruko": "shophouse", "tanah": "land"}
 
 
 def classify_url(url: str) -> tuple[str, str] | None:
     m = _DETAIL.match(strip_query(url))
     if not m or m.group(1) not in _TYPE:
         return None
-    return ("jual" if m.group(2) == "dijual" else "sewa", _TYPE[m.group(1)])
+    return ("sale" if m.group(2) == "dijual" else "rent", _TYPE[m.group(1)])
 
 
 def seed_index_urls() -> list[IndexPage]:
@@ -93,14 +93,14 @@ def parse(url: str, html: str) -> dict | None:
     if not ptype:
         return None
     price_type = (_v(a.get("price_type")) or "").lower()
-    listing_type = {"sale": "jual", "rent": "sewa"}.get(price_type) or (kind[0] if kind else None)
+    listing_type = (price_type if price_type in ("sale", "rent") else None) or (kind[0] if kind else None)
     if not listing_type:
         return None
 
     price_obj = d.get("price") or {}
     price = num(price_obj.get("price"))            # already the total price, even when land is listed per m2
     period = None
-    if listing_type == "sewa":
+    if listing_type == "rent":
         period = period_from_text(price_obj.get("unit")) or period_from_text(_v(d.get("rent_type")))
         price = per_year(price, period)
     if not price:
@@ -139,7 +139,7 @@ def parse(url: str, html: str) -> dict | None:
         "address": address,
         "area_level": area_level,
         "floor_level": num(loc.get("floor_level")),
-        "market_price": num(price_obj.get("market_price")) if listing_type == "jual" else None,
+        "market_price": num(price_obj.get("market_price")) if listing_type == "sale" else None,
     }.items() if v not in (None, "")}
 
     return {
@@ -160,7 +160,7 @@ def parse(url: str, html: str) -> dict | None:
         "electricity": num(_v(a.get("electricity"))),
         "province": _name(loc.get("province")),
         "city": _name(loc.get("city")),
-        "district": district,       # district (kecamatan); if empty: area name (`extra.area_level`)
+        "district": district,       # district; if empty: area name (`extra.area_level`)
         "subdistrict": None,
         "lat": lat,
         "lon": lon,

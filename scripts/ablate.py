@@ -38,7 +38,7 @@ def run(name: str, df: pd.DataFrame) -> None:
 def without_attributes(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df[X_NUMERIC] = np.nan
-    df[X_CATEGORICAL] = "tidak_disebut"
+    df[X_CATEGORICAL] = "not_stated"
     return df
 
 

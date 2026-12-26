@@ -71,7 +71,7 @@ NOTES = {
 - Script: scripts/lake/socioeconomic_hdx.py meta_movement_range
 - Licence: CC BY 4.0, attribution "Data for Good at Meta".
 - Original global zips kept; `*_IDN.tsv` = rows with country == IDN extracted (tab-separated).
-- Spatial unit: GADM level-2 (kabupaten/kota), daily.
+- Spatial unit: GADM level-2 (city/regency), daily.
 - Columns: `ds` (date), `country`, `polygon_source`, `polygon_id` (GADM id e.g. IDN.1.10_1), `polygon_name`,
   `all_day_bing_tiles_visited_relative_change` (mobility vs Feb-2020 baseline),
   `all_day_ratio_single_tile_users` (share staying put), `baseline_name`, `baseline_type`.
@@ -89,7 +89,7 @@ NOTES = {
 - URL: https://data.humdata.org/dataset/cross-gender-ties
 - Script: scripts/lake/socioeconomic_hdx.py meta_cross_gender_ties
 - Licence: CC BY 4.0, attribution "Data for Good at Meta". Global files kept whole (small);
-  Indonesia rows: region_id starts with `IDN` (34 gadm1, 489 gadm2, 5,499 gadm3 = kecamatan).
+  Indonesia rows: region_id starts with `IDN` (34 gadm1, 489 gadm2, 5,499 gadm3 = districts).
 - Columns: `region_id`, `region_name`, `country`, `level`, `cgfr_N` = cross-gender friending ratio among a
   user's top-N friends (N = 5..200). See readme.pdf.
 """,
@@ -105,7 +105,7 @@ NOTES = {
 - URL: https://data.humdata.org/dataset/cod-ps-idn
 - Script: scripts/lake/socioeconomic_hdx.py cod_ps_idn
 - Licence: see hdx_package.json (`license_title`/`license_other`); HDX COD, humanitarian use, attribute UNFPA/BPS.
-- 2020 population by sex and 5-year age group at ADM0/ADM1/ADM2 (kabupaten/kota, P-codes).
+- 2020 population by sex and 5-year age group at ADM0/ADM1/ADM2 (city/regency, P-codes).
 - Columns: `year`, `ADM2_EN`, `ADM2_PCODE`, `ADM1_EN`, `ADM1_PCODE`, `T_TL` total, `T_00_04`..`T_75Plus`,
   and `M_*` / `F_*` the same by sex.
 """,
@@ -184,7 +184,7 @@ NOTES = {
   catalogue: https://datacatalog.worldbank.org/search/dataset/0041056
 - Script: scripts/lake/socioeconomic_indodapoer.py
 - Licence: CC BY 4.0 (World Bank Open Data terms). Attribution: "World Bank, INDO-DAPOER".
-- Coverage: 548 regions (national, 34 provinces, ~510 kabupaten/kota), 274 series, years 1976-2020
+- Coverage: 548 regions (national, 34 provinces, ~510 city/regency), 274 series, years 1976-2020
   (database last updated 2022-08-11; most kabupaten series populated ~2000-2019/2020).
 - `raw/<series>.json.gz`: API response cells for every region x year (incl. nulls).
 - `indodapoer_tidy.csv`: non-null observations: `region_id` (e.g. ID.JK = DKI Jakarta, ID.AC.AB = Aceh Barat),

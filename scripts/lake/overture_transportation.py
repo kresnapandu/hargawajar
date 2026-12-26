@@ -1,6 +1,6 @@
 r"""Overture Maps 'transportation' theme -> data/lake/overture/transportation/<type>/ (Indonesia bbox, GeoParquet zstd).
 
-Run: C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\overture_transportation.py [--release X|latest] [type ...]
+Run: python scripts/lake/overture_transportation.py [--release X|latest] [type ...]
 Default types: connector segment
 Other types available in this theme: -
 Resumable (finished per-file outputs are skipped). See overture_common.py.

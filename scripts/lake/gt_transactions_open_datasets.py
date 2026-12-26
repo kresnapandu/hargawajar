@@ -5,12 +5,13 @@ Resumable: each entry is (url, dest relative to OUT, expected_size or None).
   - skips files that already exist with the expected size (or any non-zero size if unknown)
   - stops on a host after 401/403/429 (no retries, no evasion)
 
-Run:  C:\\dev\\hargawajar\\.venv\\Scripts\\python.exe C:\\dev\\hargawajar\\scripts\\lake\\gt_transactions_open_datasets.py
+Run:  python scripts/lake/gt_transactions_open_datasets.py
       (optional args: dataset directory names to restrict to, e.g. `jakarta_njop_regulations`)
 
 Rules: see scripts/lake/RULES.md (UA hargawajar-research/0.1, >= 1 s between requests per host,
 no logins). Downloaded files are data only; never execute anything from the data directories.
 """
+from pathlib import Path
 import os
 import sys
 import time
@@ -19,7 +20,7 @@ import urllib.parse
 import requests
 
 UA = "hargawajar-research/0.1"
-OUT = r"C:\dev\hargawajar\data\lake\gt_transactions\open_datasets"
+OUT = str(Path(__file__).resolve().parents[2] / "data/lake/gt_transactions/open_datasets")
 GAP = 1.2  # seconds between requests to the same host
 
 MENDELEY = "https://data.mendeley.com/public-files/datasets"

@@ -21,18 +21,18 @@ _UNIT = re.compile(r'<script id="__UNIT_DETAIL__"[^>]*>(.*?)</script>', re.S)
 _COORD = re.compile(r"\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?")
 
 _SEGMENT = {
-    "rumah-sekunder": "rumah",
-    "apartemen-sekunder": "apartemen",
-    "ruko-sekunder": "ruko",
-    "tanah-residensial-sekunder": "tanah",
-    "tanah-komersial-sekunder": "tanah",
+    "rumah-sekunder": "house",
+    "apartemen-sekunder": "apartment",
+    "ruko-sekunder": "shophouse",
+    "tanah-residensial-sekunder": "land",
+    "tanah-komersial-sekunder": "land",
 }
 _BUILDING = {
-    "building_type.house": "rumah",
-    "building_type.apartement": "apartemen",
-    "building_type.ruko": "ruko",
-    "building_type.land_residential": "tanah",
-    "building_type.land_commercial": "tanah",
+    "building_type.house": "house",
+    "building_type.apartement": "apartment",
+    "building_type.ruko": "shophouse",
+    "building_type.land_residential": "land",
+    "building_type.land_commercial": "land",
 }
 _PERIOD_MONTHS = {"daily": 1 / 30, "weekly": 7 / 30, "monthly": 1, "yearly": 12, "annually": 12}
 
@@ -42,7 +42,7 @@ def classify_url(url: str) -> tuple[str, str] | None:
     m = re.match(r"https://www\.pinhome\.id/(dijual|disewa)/([^/]+)/", url)
     if not m or m.group(2) not in _SEGMENT:
         return None
-    return ("jual" if m.group(1) == "dijual" else "sewa", _SEGMENT[m.group(2)])
+    return ("sale" if m.group(1) == "dijual" else "rent", _SEGMENT[m.group(2)])
 
 
 def iter_sitemap_urls(fetcher: Fetcher):
@@ -136,7 +136,7 @@ def parse(url: str, html: str) -> dict | None:
     same = d_lat is not None and lat is not None and abs(lat - d_lat) < 1e-6 and abs(lon - d_lon) < 1e-6
     row["geo_precision"] = "district" if same or lat is None else "listing"
 
-    if listing_type == "jual":
+    if listing_type == "sale":
         specs = d.get("specs") or {}
         extra = _spec_map(d.get("specsAndFacilities"))
         row.update(

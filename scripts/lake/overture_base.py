@@ -1,6 +1,6 @@
 r"""Overture Maps 'base' theme -> data/lake/overture/base/<type>/ (Indonesia bbox, GeoParquet zstd).
 
-Run: C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\overture_base.py [--release X|latest] [type ...]
+Run: python scripts/lake/overture_base.py [--release X|latest] [type ...]
 Default types: land_use infrastructure water land
 Other types available in this theme: land_cover bathymetry
 Resumable (finished per-file outputs are skipped). See overture_common.py.

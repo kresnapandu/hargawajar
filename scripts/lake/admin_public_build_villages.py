@@ -1,12 +1,12 @@
-"""Build kelurahan_centroids.parquet (+ polygon GeoParquet) from cahyadsn/wilayah_boundaries.
+"""Build village_points.parquet (+ polygon GeoParquet) from cahyadsn/wilayah_boundaries.
 
 Source polygons: boundaries/cahyadsn_wilayah_boundaries/db/kel/**.sql (MySQL INSERT dumps,
 path = JSON [[[lat,lng],...]] ), keyed by Kepmendagri 300.2.2-2430/2025 codes.
 Names for parent levels come from wilayah_codes/cahyadsn_wilayah/db/wilayah.sql.
 Outputs (rebuilt each run; inputs are never modified):
-  kelurahan_centroids.parquet   one row per desa/kelurahan, no geometry
-  kelurahan_polygons.parquet    GeoParquet, same keys + geometry (EPSG:4326)
-  wilayah_codes/wilayah_kepmendagri_2025.csv   flat kode,nama,level table
+  village_points.parquet   one row per village, no geometry
+  village_polygons.parquet    GeoParquet, same keys + geometry (EPSG:4326)
+  wilayah_codes/village_codes_2025.csv   flat code,name,level table
 """
 import json
 import re
@@ -74,15 +74,15 @@ def main() -> None:
     txt = (LAKE / "wilayah_codes/cahyadsn_wilayah/db/wilayah.sql").read_text("utf-8")
     for k, n in CODE.findall(txt):
         codes[k] = unq(n)
-    lvl = {2: "provinsi", 5: "kabkota", 8: "kecamatan", 13: "desa_kelurahan"}
-    ct = pd.DataFrame([(k, v, lvl[len(k)]) for k, v in codes.items()], columns=["kode", "nama", "level"])
-    ct.to_csv(LAKE / "wilayah_codes/wilayah_kepmendagri_2025.csv", index=False, encoding="utf-8")
+    lvl = {2: "province", 5: "city", 8: "district", 13: "village"}
+    ct = pd.DataFrame([(k, v, lvl[len(k)]) for k, v in codes.items()], columns=["code", "name", "level"])
+    ct.to_csv(LAKE / "wilayah_codes/village_codes_2025.csv", index=False, encoding="utf-8")
     print("code table:", ct.level.value_counts().to_dict())
 
     rows, bad = {}, 0
     files = sorted((LAKE / "boundaries/cahyadsn_wilayah_boundaries/db/kel").rglob("*.sql"))
     for i, f in enumerate(files):
-        for kode, nama, lat, lng, path in ROW.findall(f.read_text("utf-8")):
+        for code, name, lat, lng, path in ROW.findall(f.read_text("utf-8")):
             try:
                 g = to_geom(path)
             except Exception as e:
@@ -90,41 +90,41 @@ def main() -> None:
             if g is None or g.is_empty:
                 bad += 1
                 continue
-            rows[kode] = (kode, unq(nama), g, None if lat == "NULL" else float(lat), None if lng == "NULL" else float(lng))
+            rows[code] = (code, unq(name), g, None if lat == "NULL" else float(lat), None if lng == "NULL" else float(lng))
         if i % 50 == 0:
             print(f"  {i}/{len(files)} files, {len(rows)} villages", flush=True)
     print("parsed", len(rows), "villages; unparseable geometry:", bad)
 
-    df = pd.DataFrame(list(rows.values()), columns=["kode_desa", "nama_src", "geometry", "src_lat", "src_lon"])
+    df = pd.DataFrame(list(rows.values()), columns=["village_code", "name_src", "geometry", "src_lat", "src_lon"])
     gdf = gpd.GeoDataFrame(df, geometry="geometry", crs=4326)
     gdf["geometry"] = gdf.geometry.make_valid()
-    gdf["kode_prov"] = gdf.kode_desa.str[:2]
-    gdf["kode_kabkota"] = gdf.kode_desa.str[:5]
-    gdf["kode_kec"] = gdf.kode_desa.str[:8]
-    gdf["provinsi"] = gdf.kode_prov.map(codes)
-    gdf["kabkota"] = gdf.kode_kabkota.map(codes)
-    gdf["kecamatan"] = gdf.kode_kec.map(codes)
-    gdf["desa_kelurahan"] = gdf.kode_desa.map(codes).fillna(gdf.nama_src)
-    gdf["in_code_table"] = gdf.kode_desa.isin(codes)
-    # 4th block of the code: 1xxx = kelurahan (urban), 2xxx = desa
-    gdf["tipe"] = gdf.kode_desa.str[9].map({"1": "kelurahan", "2": "desa"}).fillna("lain")
+    gdf["province_code"] = gdf.village_code.str[:2]
+    gdf["city_code"] = gdf.village_code.str[:5]
+    gdf["district_code"] = gdf.village_code.str[:8]
+    gdf["province"] = gdf.province_code.map(codes)
+    gdf["city"] = gdf.city_code.map(codes)
+    gdf["district"] = gdf.district_code.map(codes)
+    gdf["village"] = gdf.village_code.map(codes).fillna(gdf.name_src)
+    gdf["in_code_table"] = gdf.village_code.isin(codes)
+    # 4th block of the code: 1xxx = urban village, 2xxx = rural village
+    gdf["kind"] = gdf.village_code.str[9].map({"1": "urban_village", "2": "rural_village"}).fillna("other")
     ea = gdf.geometry.to_crs("ESRI:54034")  # World Cylindrical Equal Area
     gdf["area_km2"] = ea.area / 1e6
     cen = ea.centroid.to_crs(4326)
     gdf["centroid_lat"], gdf["centroid_lon"] = cen.y, cen.x
     rp = gdf.geometry.representative_point()  # guaranteed inside the polygon
     gdf["inside_lat"], gdf["inside_lon"] = rp.y, rp.x
-    gdf["bps_kode_note"] = "kode = Kemendagri (Kepmendagri 300.2.2-2430/2025); not BPS"
-    cols = ["kode_prov", "provinsi", "kode_kabkota", "kabkota", "kode_kec", "kecamatan", "kode_desa",
-            "desa_kelurahan", "tipe", "centroid_lat", "centroid_lon", "inside_lat", "inside_lon",
+    gdf["code_note"] = "code = Kemendagri (Kepmendagri 300.2.2-2430/2025); not BPS"
+    cols = ["province_code", "province", "city_code", "city", "district_code", "district", "village_code",
+            "village", "kind", "centroid_lat", "centroid_lon", "inside_lat", "inside_lon",
             "area_km2", "src_lat", "src_lon", "in_code_table"]
-    gdf = gdf.sort_values("kode_desa").reset_index(drop=True)
-    pd.DataFrame(gdf[cols]).to_parquet(LAKE / "kelurahan_centroids.parquet", index=False)
-    gdf[cols + ["geometry"]].to_parquet(LAKE / "kelurahan_polygons.parquet", index=False)
-    n_code = int((ct.level == "desa_kelurahan").sum())
+    gdf = gdf.sort_values("village_code").reset_index(drop=True)
+    pd.DataFrame(gdf[cols]).to_parquet(LAKE / "village_points.parquet", index=False)
+    gdf[cols + ["geometry"]].to_parquet(LAKE / "village_polygons.parquet", index=False)
+    n_code = int((ct.level == "village").sum())
     print(f"villages with polygon: {len(gdf)} / {n_code} in code table; "
-          f"kecamatan covered: {gdf.kode_kec.nunique()} / {(ct.level == 'kecamatan').sum()}; "
-          f"kab/kota: {gdf.kode_kabkota.nunique()}; prov: {gdf.kode_prov.nunique()}")
+          f"district covered: {gdf.district_code.nunique()} / {(ct.level == 'district').sum()}; "
+          f"cities/regencies: {gdf.city_code.nunique()}; prov: {gdf.province_code.nunique()}")
     print("not in code table:", int((~gdf.in_code_table).sum()),
           "| code-table villages without polygon:", n_code - int(gdf.in_code_table.sum()))
 

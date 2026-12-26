@@ -8,7 +8,7 @@ and rebuilds:
   ppkom_index.csv  city, period, segment, index_value, measure   (measure = price|supply|demand)
 
 Resumable: a zip that already exists is kept (use --refresh to re-download a newer edition).
-Run: C:\\dev\\hargawajar\\.venv\\Scripts\\python.exe gt_transactions_bi_indices.py [--refresh]
+Run: python gt_transactions_bi_indices.py [--refresh]
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import requests
 
 UA = "hargawajar-research/0.1"
 BASE = "https://www.bi.go.id/id/publikasi/laporan/Documents/"
-OUT = Path(r"C:\dev\hargawajar\data\lake\gt_transactions\bi_property_indices")
+OUT = Path(__file__).resolve().parents[2] / "data/lake/gt_transactions/bi_property_indices"
 RAW = OUT / "raw"
 Q = {"I": 1, "II": 2, "III": 3, "IV": 4}
 

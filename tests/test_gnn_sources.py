@@ -15,10 +15,10 @@ def _toy(n=700, seed=0):
     ppm2 = np.exp(16 + 4 * (lat + 6.2) + r.normal(0, .1, n))
     area = r.uniform(50, 300, n)
     return pd.DataFrame({
-        "source": "pinhome", "listing_type": r.choice(["jual", "sewa"], n), "property_type": r.choice(["rumah", "tanah"], n),
+        "source": "pinhome", "listing_type": r.choice(["sale", "rent"], n), "property_type": r.choice(["house", "land"], n),
         "lat": lat, "lon": lon, "area": area, "land_area": area, "ppm2": ppm2, "price": ppm2 * area,
         "posted_year": 2025.0, "province": "P", "certificate": None, "furnishing": None,
-        "x_road_access": "tidak_disebut", "x_condition": "tidak_disebut", "x_usage": "tidak_disebut"})
+        "x_road_access": "not_stated", "x_condition": "not_stated", "x_usage": "not_stated"})
 
 
 def test_knn_excludes_self_and_respects_segments():
@@ -51,7 +51,7 @@ def test_gnn_learns_and_never_sees_its_own_price(tmp_path):
 
 
 def test_cross_portal_duplicates_keep_pinhome():
-    row = {"listing_type": "jual", "property_type": "rumah", "city": "Kota X", "price": 1e9,
+    row = {"listing_type": "sale", "property_type": "house", "city": "Kota X", "price": 1e9,
            "land_area": 100.0, "building_area": 80.0}
     d = pd.DataFrame([{**row, "source": "rumah123"}, {**row, "source": "pinhome"}, {**row, "source": "99co", "price": 2e9}])
     assert _drop_cross_portal(d)["source"].tolist() == ["pinhome", "99co"]
@@ -59,8 +59,8 @@ def test_cross_portal_duplicates_keep_pinhome():
 
 def test_portal_labels_are_unified():
     d = normalize_labels(pd.DataFrame({
-        "certificate": ["Hak Milik", "SHM", "shm", "Strata Title", "Surat Ijo", None],
+        "certificate": ["Hak Milik", "SHM", "freehold", "Strata Title", "Surat Ijo", None],
         "furnishing": ["Full Furnished", "Semi-furnished", "non_furnished", "Unfurnished", "0", None]}))
-    assert d["certificate"].tolist()[:5] == ["shm", "shm", "shm", "strata", "lainnya"] and pd.isna(d["certificate"][5])
+    assert d["certificate"].tolist()[:5] == ["freehold", "freehold", "freehold", "strata", "other"] and pd.isna(d["certificate"][5])
     assert d["furnishing"].tolist()[:4] == ["furnished", "semi_furnished", "non_furnished", "non_furnished"]
     assert d["furnishing"][4:].isna().all()

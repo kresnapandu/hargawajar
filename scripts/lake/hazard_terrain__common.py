@@ -17,7 +17,7 @@ from pathlib import Path
 import requests
 
 UA = "hargawajar-research/0.1"
-LAKE = Path(r"C:\dev\hargawajar\data\lake\hazard_terrain")
+LAKE = Path(__file__).resolve().parents[2] / "data/lake/hazard_terrain"
 # Indonesia bounding box (RULES.md)
 LON_MIN, LON_MAX, LAT_MIN, LAT_MAX = 94.5, 141.5, -11.5, 6.5
 

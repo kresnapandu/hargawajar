@@ -6,6 +6,7 @@ Source: https://download.geoservice.dlr.de/WSF2019/files/WSF2019_v1_<lon>_<lat>.
 Resumable (reuses the fetch logic of settlement_history_wsf_evolution.py).
 Usage: python settlement_history_wsf2019.py [--list]
 """
+from pathlib import Path
 import os
 import re
 import sys
@@ -15,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import settlement_history_wsf_evolution as w  # noqa: E402
 
 BASE = "https://download.geoservice.dlr.de/WSF2019/files/"
-OUT = r"C:\dev\hargawajar\data\lake\settlement_history\wsf2019\tiles"
+OUT = str(Path(__file__).resolve().parents[2] / "data/lake/settlement_history/wsf2019/tiles")
 
 
 def main():

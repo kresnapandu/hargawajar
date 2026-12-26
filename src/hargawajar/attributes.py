@@ -3,7 +3,7 @@
 - Fills empty listing columns (area, bedrooms, floors, certificate, furnishing).
 - Adds new features prefixed x_: road access, condition, usage, corner lot and so on.
 
-At prediction time, values the user leaves blank count as "tidak_disebut" (not stated) or false,
+At prediction time, values the user leaves blank count as "not_stated" or false,
 and x_distressed is always 0: a fair price assumes a seller who is not under pressure.
 """
 from __future__ import annotations
@@ -12,14 +12,14 @@ import numpy as np
 import pandas as pd
 
 X_CATEGORICAL = ["x_road_access", "x_condition", "x_usage"]
-X_NUMERIC = ["x_road_width_m", "x_frontage_m", "x_building_age", "x_hook", "x_distressed",
+X_NUMERIC = ["x_road_width_m", "x_frontage_m", "x_building_age", "x_corner_lot", "x_distressed",
              "x_in_cluster", "x_pool", "x_leasehold"]
 X_FEATURES = X_NUMERIC + X_CATEGORICAL
-NOT_STATED = "tidak_disebut"
+NOT_STATED = "not_stated"
 
-_CERT = {"shm": "shm", "hgb": "hgb", "strata": "strata", "ajb": "lainnya", "girik": "lainnya",
-         "ppjb": "lainnya", "lainnya": "lainnya"}
-_FURN = {"full": "furnished", "semi": "semi_furnished", "kosong": "non_furnished"}
+_CERT = {"freehold": "freehold", "right_to_build": "right_to_build", "strata": "strata",
+         "sale_deed": "other", "customary": "other", "presale_agreement": "other", "other": "other"}
+_FURN = {"full": "furnished", "semi": "semi_furnished", "unfurnished": "non_furnished"}
 _FILL = {"land_area": "land_area_m2", "building_area": "building_area_m2", "bedrooms": "bedrooms",
          "floors": "floors"}
 
@@ -68,7 +68,7 @@ def merge_extracted(raw: pd.DataFrame, extracted: pd.DataFrame) -> tuple[pd.Data
         df[f"x_{c}"] = v.where((v > 0) & (v < 60))
     year = pd.to_datetime(df["posted_at"], format="ISO8601", errors="coerce", utc=True).dt.year
     df["x_building_age"] = [_age(b, y) for b, y in zip(pd.to_numeric(df["e_year_built"], errors="coerce"), year)]
-    for c in ("hook", "distressed", "in_cluster", "pool", "leasehold"):
+    for c in ("corner_lot", "distressed", "in_cluster", "pool", "leasehold"):
         df[f"x_{c}"] = df[f"e_{c}"].fillna(False).astype(float)
     return df.drop(columns=[c for c in df.columns if c.startswith("e_")]), stats
 
@@ -78,19 +78,19 @@ def defaults_for_rows(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     for c in X_CATEGORICAL:
         df[c] = df[c].fillna(NOT_STATED) if c in df else NOT_STATED
-    for c in ("x_hook", "x_distressed", "x_in_cluster", "x_pool", "x_leasehold"):
+    for c in ("x_corner_lot", "x_distressed", "x_in_cluster", "x_pool", "x_leasehold"):
         df[c] = df[c].fillna(0.0) if c in df else 0.0
     return df
 
 
-def for_prediction(road_access=None, condition=None, usage=None, hook=False, in_cluster=False,
+def for_prediction(road_access=None, condition=None, usage=None, corner_lot=False, in_cluster=False,
                    pool=False, leasehold=False, year_built=None, frontage_m=None,
                    road_width_m=None) -> dict:
     return {
         "x_road_access": road_access or NOT_STATED,
         "x_condition": condition or NOT_STATED,
         "x_usage": usage or NOT_STATED,
-        "x_hook": float(bool(hook)), "x_in_cluster": float(bool(in_cluster)),
+        "x_corner_lot": float(bool(corner_lot)), "x_in_cluster": float(bool(in_cluster)),
         "x_pool": float(bool(pool)), "x_leasehold": float(bool(leasehold)),
         "x_distressed": 0.0,
         "x_building_age": _age(year_built, 2026),

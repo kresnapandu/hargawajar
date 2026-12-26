@@ -22,27 +22,27 @@ def _html(name: str) -> str:
 
 
 CASES = [
-    (rumah123, "rumah123_jual_apartemen.html",
-     "https://www.rumah123.com/properti/jakarta-pusat-menteng/menteng-park-1bed-33-sqm-fully-furnished-aps112908/"),
-    (rumah123, "rumah123_jual_ruko.html",
-     "https://www.rumah123.com/properti/surabaya-darmo-permai/ruko-3-lantai-murah-di-darmo-permai-timur-surabaya-shs9524169/"),
-    (rumah123, "rumah123_sewa_ruko.html",
-     "https://www.rumah123.com/properti/surabaya-ambengan/ruko-ambengan-surabaya-era-shr10463287/"),
-    (ninetynine, "99co_jual_rumah.html", "https://www.99.co/id/properti/rumah-dijual-750jt-sambikerep-cp-1010236019"),
-    (ninetynine, "99co_sewa_ruko.html", "https://www.99.co/id/properti/ruko-disewa-350jt-wiyung-cp-1015343559"),
-    (ninetynine, "99co_jual_tanah.html", "https://www.99.co/id/properti/tanah-dijual-15miliar-serpong-utara-cp-1009674432"),
-    (dotproperty, "dotproperty_jual_rumah.html",
+    (rumah123, "rumah123_sale_apartment.html",
+     "https://www.rumah123.com/properti/jakarta-pusat-menteng/apartemen-contoh-aps112908/"),
+    (rumah123, "rumah123_sale_shophouse.html",
+     "https://www.rumah123.com/properti/surabaya-darmo-permai/ruko-contoh-shs9524169/"),
+    (rumah123, "rumah123_rent_shophouse.html",
+     "https://www.rumah123.com/properti/surabaya-ambengan/ruko-contoh-shr10463287/"),
+    (ninetynine, "99co_sale_house.html", "https://www.99.co/id/properti/rumah-dijual-750jt-sambikerep-cp-1010236019"),
+    (ninetynine, "99co_rent_shophouse.html", "https://www.99.co/id/properti/ruko-disewa-350jt-wiyung-cp-1015343559"),
+    (ninetynine, "99co_sale_land.html", "https://www.99.co/id/properti/tanah-dijual-15miliar-serpong-utara-cp-1009674432"),
+    (dotproperty, "dotproperty_sale_house.html",
      "https://www.dotproperty.id/ads/rumah-dijual-dengan-11-kamar-tidur-di-kebon-kosong-jakarta_fb76c117adf4-02fe-9125-4f07-17e86960"),
-    (dotproperty, "dotproperty_sewa_rumah.html",
+    (dotproperty, "dotproperty_rent_house.html",
      "https://www.dotproperty.id/ads/rumah-disewa-dengan-2-kamar-tidur-di-graha-indah-kalimantan-timur_b9a6ded7f73f-3911-d992-1079-3bc47f89"),
-    (brighton, "brighton_jual_ruko.html",
-     "https://www.brighton.co.id/cari-properti/view/dijual-ruko-hook-strategis-permata-sari-karawaci-tangerang"),
-    (brighton, "brighton_sewa_ruko.html",
-     "https://www.brighton.co.id/cari-properti/view/2-ruko-jejer-jebol-lebar-9-nol-jalan-area-komersial-dekat--1"),
-    (raywhite, "raywhite_jual_rumah.html",
-     "https://www.raywhite.co.id/properti/420933/dijual-murah-rumah-di-di-mutiara-korslet-2-citra-raya-tangerang"),
-    (raywhite, "raywhite_sewa_ruko.html",
-     "https://www.raywhite.co.id/properti/338336/disewakan-ruko-di-villa-mutiara-karawaci-periuk-tangerang"),
+    (brighton, "brighton_sale_shophouse.html",
+     "https://www.brighton.co.id/cari-properti/view/dijual-ruko-contoh-karawaci-tangerang"),
+    (brighton, "brighton_rent_shophouse.html",
+     "https://www.brighton.co.id/cari-properti/view/ruko-contoh-semolowaru-surabaya--1"),
+    (raywhite, "raywhite_sale_house.html",
+     "https://www.raywhite.co.id/properti/420933/dijual-rumah-contoh-tangerang"),
+    (raywhite, "raywhite_rent_shophouse.html",
+     "https://www.raywhite.co.id/properti/338336/disewakan-ruko-contoh-tangerang"),
 ]
 _PHONE = re.compile(r"(?:\+?62|0)8\d{7,}")
 
@@ -53,13 +53,13 @@ def test_every_adapter_emits_listing_cols_and_no_contacts(mod, fixture, url):
     assert row is not None
     assert set(LISTING_COLS) <= set(row), set(LISTING_COLS) - set(row)
     assert row["source"] == mod.SOURCE and row["url"] == url
-    assert row["listing_type"] in ("jual", "sewa")
-    assert row["property_type"] in ("rumah", "apartemen", "ruko", "tanah")
+    assert row["listing_type"] in ("sale", "rent")
+    assert row["property_type"] in ("house", "apartment", "shophouse", "land")
     assert row["price"] and row["price"] > 1_000_000
-    assert (row["rent_period"] is None) == (row["listing_type"] == "jual")
+    assert (row["rent_period"] is None) == (row["listing_type"] == "sale")
     assert isinstance(row.get("extra", {}), dict)
     blob = json.dumps(row, ensure_ascii=False, default=str)
-    assert not _PHONE.search(blob.replace("-", "").replace(" ", "")) or "[telp]" in blob
+    assert not _PHONE.search(blob.replace("-", "").replace(" ", "")) or "[phone]" in blob
     assert "@example.com" not in blob
     for key in ("agent", "seller", "phone", "whatsapp", "email"):
         assert key not in row and key not in row.get("extra", {})
@@ -68,17 +68,17 @@ def test_every_adapter_emits_listing_cols_and_no_contacts(mod, fixture, url):
 # ---------------------------------------------------------------- rumah123
 def test_rumah123_classify_url_by_id_code_and_strips_query():
     c = rumah123.classify_url
-    assert c("https://www.rumah123.com/properti/surabaya/hos39212388/") == ("jual", "rumah")
-    assert c("https://www.rumah123.com/properti/surabaya/las3942875/?price-unit-type=Total") == ("jual", "tanah")
-    assert c("https://www.rumah123.com/properti/surabaya-ambengan/ruko-ambengan-surabaya-era-shr10463287/") == ("sewa", "ruko")
-    assert c("https://www.rumah123.com/properti/tangerang/apr3614011/") == ("sewa", "apartemen")
+    assert c("https://www.rumah123.com/properti/surabaya/hos39212388/") == ("sale", "house")
+    assert c("https://www.rumah123.com/properti/surabaya/las3942875/?price-unit-type=Total") == ("sale", "land")
+    assert c("https://www.rumah123.com/properti/surabaya-ambengan/ruko-contoh-shr10463287/") == ("rent", "shophouse")
+    assert c("https://www.rumah123.com/properti/tangerang/apr3614011/") == ("rent", "apartment")
     assert c("https://www.rumah123.com/properti/bekasi/gudang-besar-was123456/") is None      # warehouse
     assert c("https://www.rumah123.com/jual/surabaya/ruko/") is None
 
 
 def test_rumah123_apartment_pin_is_listing_precision_and_floor_is_unit_level():
     row = rumah123.parse(CASES[0][2], _html(CASES[0][1]))
-    assert (row["listing_type"], row["property_type"]) == ("jual", "apartemen")
+    assert (row["listing_type"], row["property_type"]) == ("sale", "apartment")
     assert row["price"] == 2_100_000_000 and row["building_area"] == 33 and row["bedrooms"] == 1
     assert row["certificate"] == "Strata" and row["furnishing"] == "Furnished" and row["electricity"] == 3500
     assert (row["province"], row["city"], row["district"]) == ("DKI Jakarta", "Jakarta Pusat", "Menteng")
@@ -87,12 +87,12 @@ def test_rumah123_apartment_pin_is_listing_precision_and_floor_is_unit_level():
     assert row["city_lat"] == pytest.approx(-6.1857, abs=1e-3)
     assert row["floors"] is None and row["extra"]["floor_level"] == 12
     assert row["extra"]["year_built"] == 2016 and row["extra"]["source_id"] == "aps112908"
-    assert "[telp]" in row["description"] and "[email]" in row["description"]
+    assert "[phone]" in row["description"] and "[email]" in row["description"]
 
 
 def test_rumah123_pin_equal_to_district_centroid_is_downgraded():
     row = rumah123.parse(CASES[1][2], _html(CASES[1][1]))
-    assert (row["listing_type"], row["property_type"]) == ("jual", "ruko")
+    assert (row["listing_type"], row["property_type"]) == ("sale", "shophouse")
     assert row["price"] == 2_300_000_000 and row["land_area"] == 143 and row["building_area"] == 225
     assert row["floors"] == 3 and row["certificate"] == "HGB" and row["electricity"] is None
     assert row["geo_precision"] == "district"
@@ -102,14 +102,14 @@ def test_rumah123_pin_equal_to_district_centroid_is_downgraded():
 def test_rumah123_rent_is_per_year_and_missing_pin_falls_back_to_district():
     row = rumah123.parse(CASES[2][2] + "?utm=x", _html(CASES[2][1]))
     assert row["url"] == CASES[2][2]
-    assert (row["listing_type"], row["property_type"], row["rent_period"]) == ("sewa", "ruko", "yearly")
+    assert (row["listing_type"], row["property_type"], row["rent_period"]) == ("rent", "shophouse", "yearly")
     assert row["price"] == 200_000_000
     assert row["geo_precision"] == "district" and row["lat"] == pytest.approx(-7.25597, abs=1e-4)
     assert row["extra"]["land_width"] == 16 and row["extra"]["land_length"] == 30
 
 
 def test_rumah123_monthly_rent_and_per_m2_display(monkeypatch):
-    html = _html("rumah123_sewa_ruko.html")
+    html = _html("rumah123_rent_shophouse.html")
     monthly = html.replace("Rp 200 Juta Total /tahun", "Rp 200 Juta Total /bulan")
     assert monthly != html
     row = rumah123.parse(CASES[2][2], monthly)
@@ -117,7 +117,7 @@ def test_rumah123_monthly_rent_and_per_m2_display(monkeypatch):
 
 
 def test_rumah123_srp_index_yields_detail_urls_and_bounded_pagination():
-    page = IndexPage("https://www.rumah123.com/jual/surabaya/ruko/", "jual", "ruko")
+    page = IndexPage("https://www.rumah123.com/jual/surabaya/ruko/", "sale", "shophouse")
     res = rumah123.parse_index(page, (FIX / "rumah123_srp.html").read_bytes())
     urls = [u for u, _ in res.listings]
     assert len(urls) == 6 and all("?" not in u for u in urls)
@@ -132,16 +132,16 @@ def test_rumah123_srp_sitemap_keeps_city_level_pages_only():
     xml = (b"<urlset><url><loc>https://www.rumah123.com/jual/kendari/ruko/</loc></url>"
            b"<url><loc>https://www.rumah123.com/jual/tangerang/cikokol/ruko/</loc></url></urlset>")
     res = rumah123.parse_index(IndexPage("https://www.rumah123.com/sitemap-v3/sitemap-srp-jual/sitemap-srp-jual-ruko.xml",
-                                         "jual", "ruko"), xml)
+                                         "sale", "shophouse"), xml)
     assert [(p.url, p.listing_type, p.property_type) for p in res.more] == [
-        ("https://www.rumah123.com/jual/kendari/ruko/", "jual", "ruko")]
+        ("https://www.rumah123.com/jual/kendari/ruko/", "sale", "shophouse")]
 
 
 # ---------------------------------------------------------------- 99.co
 def test_99co_classify_url():
     c = ninetynine.classify_url
-    assert c("https://www.99.co/id/properti/rumah-dijual-750jt-sambikerep-cp-1010236019") == ("jual", "rumah")
-    assert c("https://www.99.co/id/properti/ruko-disewa-350jt-wiyung-cp-1015343559") == ("sewa", "ruko")
+    assert c("https://www.99.co/id/properti/rumah-dijual-750jt-sambikerep-cp-1010236019") == ("sale", "house")
+    assert c("https://www.99.co/id/properti/ruko-disewa-350jt-wiyung-cp-1015343559") == ("rent", "shophouse")
     assert c("https://www.99.co/id/properti/vila-dijual-280miliar-pererenan-cp-1013588608") is None
     assert c("https://www.99.co/id/properti/ruang-kantor-disewa-1jt-x-cp-1") is None
 
@@ -159,10 +159,10 @@ def test_99co_sale_house_fields_and_cross_post_id():
 
 def test_99co_rent_yearly_and_land_price_is_total():
     rent = ninetynine.parse(CASES[4][2], _html(CASES[4][1]))
-    assert (rent["listing_type"], rent["property_type"], rent["rent_period"]) == ("sewa", "ruko", "yearly")
+    assert (rent["listing_type"], rent["property_type"], rent["rent_period"]) == ("rent", "shophouse", "yearly")
     assert rent["price"] == 350_000_000 and rent["electricity"] == 10500 and rent["floors"] == 3
     land = ninetynine.parse(CASES[5][2], _html(CASES[5][1]))
-    assert (land["listing_type"], land["property_type"]) == ("jual", "tanah")
+    assert (land["listing_type"], land["property_type"]) == ("sale", "land")
     assert land["price"] == 15_000_000_000 and land["land_area"] == 3000        # not 5 million/m2
     assert land["extra"]["land_price_type"] == "per meter" and land["certificate"] is None
 
@@ -180,34 +180,34 @@ def test_99co_sitemap_index_and_lastmod_cleanup():
 # ---------------------------------------------------------------- dotproperty
 def test_dotproperty_sale_and_rent():
     sale = dotproperty.parse(CASES[6][2], _html(CASES[6][1]))
-    assert (sale["listing_type"], sale["property_type"]) == ("jual", "rumah")
+    assert (sale["listing_type"], sale["property_type"]) == ("sale", "house")
     assert sale["price"] == 4_950_000_000 and sale["land_area"] == 210 and sale["building_area"] == 350
     assert sale["bedrooms"] == 11 and sale["bathrooms"] == 10
     assert (sale["province"], sale["city"], sale["district"]) == ("Jakarta", "Jakarta Pusat", "Kebon Kosong")
     assert sale["lat"] == pytest.approx(-6.1594869) and sale["geo_precision"] == "listing"
     rent = dotproperty.parse(CASES[7][2], _html(CASES[7][1]))
-    assert (rent["listing_type"], rent["rent_period"], rent["price"]) == ("sewa", "yearly", 30_000_000)
+    assert (rent["listing_type"], rent["rent_period"], rent["price"]) == ("rent", "yearly", 30_000_000)
     assert rent["land_area"] == 90 and rent["building_area"] == 48 and rent["floors"] == 1
     assert rent["city"] == "Balikpapan" and rent["lon"] == pytest.approx(116.86252498)
 
 
-def test_dotproperty_commercial_category_only_counts_as_ruko_when_title_says_so():
-    html = _html("dotproperty_jual_rumah.html").replace("/houses-for-sale", "/commercial-property-for-sale")
+def test_dotproperty_commercial_category_only_counts_as_shophouse_when_title_says_so():
+    html = _html("dotproperty_sale_house.html").replace("/houses-for-sale", "/commercial-property-for-sale")
     assert dotproperty.parse(CASES[6][2], html) is None                       # title: house + boarding house
-    ruko = re.sub(r'(<h1 class="page-title">)[^<]*', r"\1 Dijual Ruko 3 Lantai Kemayoran ", html)
-    assert dotproperty.parse(CASES[6][2], ruko)["property_type"] == "ruko"
+    shophouse = re.sub(r'(<h1 class="page-title">)[^<]*', r"\1 Dijual Ruko 3 Lantai Kemayoran ", html)
+    assert dotproperty.parse(CASES[6][2], shophouse)["property_type"] == "shophouse"
 
 
 def test_dotproperty_classify_and_index():
     c = dotproperty.classify_url
-    assert c(CASES[6][2]) == ("jual", "rumah") and c(CASES[7][2]) == ("sewa", "rumah")
+    assert c(CASES[6][2]) == ("sale", "house") and c(CASES[7][2]) == ("rent", "house")
     assert c("https://www.dotproperty.id/ads/rumah-dijual-atau-disewa-dengan-4-kamar-tidur-di-x_1") is None
     assert c("https://www.dotproperty.id/ads/ruang-retail-dijual-dengan-di_2c40") is None
     html = ('<p>4294 listing of Tanah sewa di Indonesia</p>'
             '<a href="https://www.dotproperty.id/ads/tanah-disewa-dengan-di_1e9e">a</a>'
             '<a href="https://www.dotproperty.id/ads/tanah-disewa-dengan-di_1e9e">dup</a>'
             '<a href="https://www.dotproperty.id/ads/rumah-dijual-atau-disewa-dengan-di_2">skip</a>').encode()
-    res = dotproperty.parse_index(IndexPage("https://www.dotproperty.id/land-for-rent", "sewa", "tanah"), html)
+    res = dotproperty.parse_index(IndexPage("https://www.dotproperty.id/land-for-rent", "rent", "land"), html)
     assert [u for u, _ in res.listings] == ["https://www.dotproperty.id/ads/tanah-disewa-dengan-di_1e9e"]
     assert res.total == 4294 and len(res.more) == dotproperty.MAX_PAGES - 1
     assert res.more[0].url == "https://www.dotproperty.id/land-for-rent?page=2"
@@ -216,21 +216,21 @@ def test_dotproperty_classify_and_index():
 # ---------------------------------------------------------------- brighton
 def test_brighton_sale_and_rent_without_coordinates():
     sale = brighton.parse(CASES[8][2], _html(CASES[8][1]))
-    assert (sale["listing_type"], sale["property_type"], sale["price"]) == ("jual", "ruko", 4_700_000_000)
+    assert (sale["listing_type"], sale["property_type"], sale["price"]) == ("sale", "shophouse", 4_700_000_000)
     assert sale["land_area"] == 360 and sale["building_area"] == 360 and sale["electricity"] == 19000
     assert sale["certificate"] == "HGB" and sale["furnishing"] == "Non-furnished"
     assert (sale["province"], sale["city"], sale["district"]) == ("Banten", "Tangerang", "Karawaci")
     assert sale["lat"] is None and sale["geo_precision"] is None
     rent = brighton.parse(CASES[9][2], _html(CASES[9][1]))
-    assert (rent["listing_type"], rent["rent_period"], rent["price"]) == ("sewa", "yearly", 165_000_000)
+    assert (rent["listing_type"], rent["rent_period"], rent["price"]) == ("rent", "yearly", 165_000_000)
     assert rent["extra"].get("hadap") == "Selatan"
 
 
 def test_brighton_slug_guess_and_no_query_urls():
     c = brighton.classify_url
-    assert c(CASES[8][2]) == ("jual", "ruko")
-    assert c("https://www.brighton.co.id/cari-properti/view/disewakan-tanah-kavling-di-x") == ("sewa", "tanah")
-    assert c("https://www.brighton.co.id/cari-properti/view/raya-wonorejo-selatan-no") == ("jual", "rumah")
+    assert c(CASES[8][2]) == ("sale", "shophouse")
+    assert c("https://www.brighton.co.id/cari-properti/view/disewakan-tanah-kavling-di-x") == ("rent", "land")
+    assert c("https://www.brighton.co.id/cari-properti/view/raya-wonorejo-selatan-no") == ("sale", "house")
     assert c("https://www.brighton.co.id/dijual/ruko/tangerang") is None
     idx = (b"<sitemapindex><sitemap><loc>https://www.brighton.co.id/sitemap_agent.xml</loc></sitemap>"
            b"<sitemap><loc>https://www.brighton.co.id/sitemap_cariproperti_2.xml</loc></sitemap></sitemapindex>")
@@ -241,12 +241,12 @@ def test_brighton_slug_guess_and_no_query_urls():
 # ---------------------------------------------------------------- raywhite
 def test_raywhite_sale_and_rent():
     sale = raywhite.parse(CASES[10][2], _html(CASES[10][1]))
-    assert (sale["listing_type"], sale["property_type"], sale["price"]) == ("jual", "rumah", 295_000_000)
+    assert (sale["listing_type"], sale["property_type"], sale["price"]) == ("sale", "house", 295_000_000)
     assert sale["land_area"] == 60 and sale["building_area"] == 50 and sale["bedrooms"] == 2 and sale["bathrooms"] == 1
     assert (sale["province"], sale["city"], sale["district"]) == ("Banten", "Tangerang", None)
     assert sale["lat"] is None and sale["geo_precision"] is None
     rent = raywhite.parse(CASES[11][2], _html(CASES[11][1]))
-    assert (rent["listing_type"], rent["property_type"], rent["rent_period"]) == ("sewa", "ruko", "yearly")
+    assert (rent["listing_type"], rent["property_type"], rent["rent_period"]) == ("rent", "shophouse", "yearly")
     assert rent["price"] == 50_000_000
 
 
@@ -292,25 +292,25 @@ def test_crawl_script_robots_matcher_understands_wildcards():
     assert crawl.Robots(None).allowed("https://x/y")
 
 
-def test_crawl_script_quota_oversamples_ruko_and_land_for_sale():
+def test_crawl_script_quota_oversamples_shophouses_and_land_for_sale():
     crawl = _load_crawl_script()
     q = crawl.QUOTA_SHARE
     assert abs(sum(q.values()) - 1.0) < 1e-9
-    assert q[("jual", "ruko")] > q[("jual", "rumah")] and q[("jual", "tanah")] > q[("jual", "rumah")]
+    assert q[("sale", "shophouse")] > q[("sale", "house")] and q[("sale", "land")] > q[("sale", "house")]
     assert set(crawl.ADAPTERS) == {"rumah123", "99co", "dotproperty", "brighton", "raywhite"}
     assert crawl.config.HOST_DELAY["www.rumah123.com"] >= 5 and crawl.config.HOST_DELAY["www.99.co"] >= 2
     assert "listings_extra" in str(crawl.DB_PATH) and crawl.DB_PATH.name != "listings.sqlite"
 
 
-def test_raywhite_commercial_heading_counts_as_ruko_only_when_title_says_so():
-    html = _html("raywhite_sewa_ruko.html").replace("Ruko for Rent in", "Komersial for Rent in")
-    assert raywhite.parse(CASES[11][2], html)["property_type"] == "ruko"          # title mentions "Ruko"
-    warehouse = _html("raywhite_jual_rumah.html").replace("Rumah for Sale in", "Gudang for Sale in")
+def test_raywhite_commercial_heading_counts_as_shophouse_only_when_title_says_so():
+    html = _html("raywhite_rent_shophouse.html").replace("Ruko for Rent in", "Komersial for Rent in")
+    assert raywhite.parse(CASES[11][2], html)["property_type"] == "shophouse"          # title mentions "Ruko"
+    warehouse = _html("raywhite_sale_house.html").replace("Rumah for Sale in", "Gudang for Sale in")
     assert raywhite.parse(CASES[10][2], warehouse) is None
 
 
 def test_99co_precision_is_never_claimed_without_evidence():
-    html = _html("99co_jual_rumah.html")
+    html = _html("99co_sale_house.html")
     row = ninetynine.parse(CASES[3][2], html)
     assert row["geo_precision"] == "district"                 # no address: pin = area centroid
     d = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S).group(1))
@@ -336,19 +336,19 @@ def test_fix_geo_resolves_centroids_shared_points_and_verified_pins():
         con.execute(
             "INSERT INTO listings (url, source, listing_type, property_type, city, district, lat, lon, geo_precision,"
             " city_lat, city_lon, extra, scraped_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (url, source, "jual", ptype, city, district, lat, lon, precision, *city_ll, json.dumps(extra or {}), "t"))
+            (url, source, "sale", ptype, city, district, lat, lon, precision, *city_ll, json.dumps(extra or {}), "t"))
 
     centroid = {"district_lat": -7.31097, "district_lon": 112.698067}
-    add("r1", "rumah123", "rumah", -7.31097, 112.69807, "district", extra=centroid, city_ll=(-7.28917, 112.734))
-    add("n1", "99co", "ruko", -7.310970, 112.698067, "unverified")           # = Wiyung centroid
-    add("n2", "99co", "ruko", -7.28917, 112.73400, "unverified", district="Gubeng")   # = city centroid
-    add("n3", "99co", "rumah", -7.3200, 112.7100, "unverified")              # Wiyung known, different pin -> listing
-    add("n4", "99co", "rumah", -7.2500, 112.6500, "unverified", district="Lakarsantri")  # unknown district
+    add("r1", "rumah123", "house", -7.31097, 112.69807, "district", extra=centroid, city_ll=(-7.28917, 112.734))
+    add("n1", "99co", "shophouse", -7.310970, 112.698067, "unverified")           # = Wiyung centroid
+    add("n2", "99co", "shophouse", -7.28917, 112.73400, "unverified", district="Gubeng")   # = city centroid
+    add("n3", "99co", "house", -7.3200, 112.7100, "unverified")              # Wiyung known, different pin -> listing
+    add("n4", "99co", "house", -7.2500, 112.6500, "unverified", district="Lakarsantri")  # unknown district
     for i in range(3):
-        add(f"d{i}", "dotproperty", "tanah", -6.24347, 106.6202, "listing", city="Tangerang", district="Kelapa Dua")
+        add(f"d{i}", "dotproperty", "land", -6.24347, 106.6202, "listing", city="Tangerang", district="Kelapa Dua")
     for i in range(3):
-        add(f"a{i}", "dotproperty", "apartemen", -6.2, 106.8, "listing", city="Jakarta", district="X")
-    add("d9", "dotproperty", "rumah", -6.3, 106.7, "listing", city="Tangerang", district="Cisauk")
+        add(f"a{i}", "dotproperty", "apartment", -6.2, 106.8, "listing", city="Jakarta", district="X")
+    add("d9", "dotproperty", "house", -6.3, 106.7, "listing", city="Tangerang", district="Cisauk")
     changed = crawl.fix_geo(con)
     got = {r["url"]: r["geo_precision"] for r in con.execute("SELECT url, geo_precision FROM listings")}
     assert got["n1"] == "district" and got["n2"] == "city" and got["n3"] == "listing" and got["n4"] == "unverified"

@@ -2,12 +2,13 @@
 Downloads manifests (resumable) for UTM zones 46-54 N/S, keeps tiles whose footprint intersects the
 Indonesia bbox, writes data/lake/google_buildings/temporal/tiles_index.csv
 (one row per tile x year: region, epsg, x0, y0 (top-left, metres), width, height, scale, year, uri)."""
+from pathlib import Path
 import os, sys, json, csv, re, time, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pyproj import Transformer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from google_buildings_list import listing
-ROOT = r"C:\dev\hargawajar\data\lake\google_buildings\temporal"
+ROOT = str(Path(__file__).resolve().parents[2] / "data/lake/google_buildings/temporal")
 MAN = os.path.join(ROOT, "manifests")
 BUCKET = "open-buildings-temporal-data"
 UA = {"User-Agent": "hargawajar-research/0.1"}

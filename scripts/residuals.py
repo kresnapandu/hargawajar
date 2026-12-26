@@ -67,7 +67,7 @@ KEYS = {
 rows = []
 for name, pat in KEYS.items():
     hit = text.str.contains(pat, regex=True)
-    for lt in ("jual", "sewa"):
+    for lt in ("sale", "rent"):
         m = hit & (r.listing_type == lt)
         if m.sum() >= 30:
             rows.append((name, lt, int(m.sum()), r.loc[m, "resid"].mean(), r.loc[~m & (r.listing_type == lt), "resid"].mean()))

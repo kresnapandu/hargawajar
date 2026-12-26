@@ -3,14 +3,14 @@ r"""Resumable download of public regulation PDFs (Pergub/Perwal) that set or cla
 Output: data/lake/gt_landvalue/njop_regulation_pdfs/<file>.pdf + manifest.csv
 Skips files already present with the size recorded in manifest.csv; downloads to .part then renames.
 UA hargawajar-research/0.1, >=1 s between requests; stops on a host after HTTP 403/429.
-Run: C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\gt_landvalue_njop_regulation_pdfs.py
+Run: python scripts/lake/gt_landvalue_njop_regulation_pdfs.py
 """
 import csv, time
 from pathlib import Path
 from urllib.parse import urlparse
 import requests
 
-OUT = Path(r"C:\dev\hargawajar\data\lake\gt_landvalue\njop_regulation_pdfs")
+OUT = Path(__file__).resolve().parents[2] / "data/lake/gt_landvalue/njop_regulation_pdfs"
 # (file name, city, url)  -- descriptions are in SOURCE.md
 SRC = [
     ("jakarta_jdih_14809.pdf", "DKI Jakarta", "https://jdih.jakarta.go.id/link/download-fulltext/14809"),

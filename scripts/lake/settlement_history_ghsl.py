@@ -19,6 +19,7 @@ Usage:
   python settlement_history_ghsl.py --list          # show plan + done/missing counts
   python settlement_history_ghsl.py --vrt           # (re)build per-layer VRT mosaics only
 """
+from pathlib import Path
 import argparse
 import json
 import os
@@ -31,7 +32,7 @@ import requests
 
 BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL"
 UA = {"User-Agent": "hargawajar-research/0.1"}
-OUT = r"C:\dev\hargawajar\data\lake\settlement_history\ghsl"
+OUT = str(Path(__file__).resolve().parents[2] / "data/lake/settlement_history/ghsl")
 MANIFEST = os.path.join(OUT, "_manifest.json")
 EPOCHS = [1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030]
 ROWS, COLS = [9, 10, 11], [28, 29, 30, 31, 32, 33]

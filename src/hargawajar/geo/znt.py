@@ -1,4 +1,4 @@
-"""Zona Nilai Tanah (ZNT, land value zones) of DKI Jakarta (Jakarta Satu): vacant land value per m2.
+"""Land value zones (ZNT) of DKI Jakarta (Jakarta Satu): vacant land value per m2.
 
 Covers mainland DKI Jakarta only; the latest vintage is June 2022. Outside Jakarta every
 feature here is NaN.
@@ -26,15 +26,15 @@ class ZNT:
         from shapely.geometry import shape
 
         feats = json.loads(path.read_text(encoding="utf-8"))["features"]
-        geoms, means, kota = [], [], []
+        geoms, means, city = [], [], []
         for f in feats:
             v = f["properties"].get("mean")
             if not v or v <= 0 or not f.get("geometry"):
                 continue  # zone without a value
             geoms.append(shape(f["geometry"]))
             means.append(float(v))
-            kota.append(f["properties"].get("wilayah") or "")
-        self.geoms, self.mean, self.kota = geoms, np.array(means), kota
+            city.append(f["properties"].get("wilayah") or "")
+        self.geoms, self.mean, self.city = geoms, np.array(means), city
         self.tree = STRtree(geoms)
         pts = [g.representative_point() for g in geoms]
         self.lat = np.array([p.y for p in pts])

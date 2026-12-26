@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harga Wajar — fair property prices in Indonesia</title>
+<title>Fair Price Indonesia — fair property prices in Indonesia</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root {
@@ -67,57 +67,57 @@
 </head>
 <body>
 <aside>
-  <h1>Harga <span>Wajar</span></h1>
+  <h1>Fair <span>Price</span> Indonesia</h1>
   <p class="lede">Fair price estimates for property in Indonesia. Click a location on the map, fill in the details, and see the fair price range.</p>
 
   <form id="form">
     <div class="seg" role="radiogroup" aria-label="Transaction type">
-      <input type="radio" name="listing_type" id="lt-jual" value="jual" checked><label for="lt-jual">Buy</label>
-      <input type="radio" name="listing_type" id="lt-sewa" value="sewa"><label for="lt-sewa">Rent</label>
+      <input type="radio" name="listing_type" id="lt-sale" value="sale" checked><label for="lt-sale">Buy</label>
+      <input type="radio" name="listing_type" id="lt-rent" value="rent"><label for="lt-rent">Rent</label>
     </div>
     <div class="seg" role="radiogroup" aria-label="Property type">
-      <input type="radio" name="property_type" id="pt-rumah" value="rumah" checked><label for="pt-rumah">House</label>
-      <input type="radio" name="property_type" id="pt-apartemen" value="apartemen"><label for="pt-apartemen">Apartment</label>
-      <input type="radio" name="property_type" id="pt-ruko" value="ruko"><label for="pt-ruko">Shophouse</label>
-      <input type="radio" name="property_type" id="pt-tanah" value="tanah"><label for="pt-tanah">Land</label>
+      <input type="radio" name="property_type" id="pt-house" value="house" checked><label for="pt-house">House</label>
+      <input type="radio" name="property_type" id="pt-apartment" value="apartment"><label for="pt-apartment">Apartment</label>
+      <input type="radio" name="property_type" id="pt-shophouse" value="shophouse"><label for="pt-shophouse">Shophouse</label>
+      <input type="radio" name="property_type" id="pt-land" value="land"><label for="pt-land">Land</label>
     </div>
 
     <div class="pin" id="pin">No point selected. Click the map to choose a location.</div>
 
     <h2>Details</h2>
     <div class="grid">
-      <div class="field" data-for="rumah ruko tanah"><label for="land_area">Land area (m²)</label><input id="land_area" type="number" min="1" step="any" inputmode="decimal"></div>
-      <div class="field" data-for="rumah ruko apartemen"><label for="building_area">Building area (m²)</label><input id="building_area" type="number" min="1" step="any" inputmode="decimal"></div>
-      <div class="field" data-for="rumah apartemen"><label for="bedrooms">Bedrooms</label><input id="bedrooms" type="number" min="0" step="1" inputmode="numeric"></div>
-      <div class="field" data-for="rumah apartemen ruko"><label for="bathrooms">Bathrooms</label><input id="bathrooms" type="number" min="0" step="1" inputmode="numeric"></div>
-      <div class="field" data-for="rumah ruko"><label for="floors">Floors</label><input id="floors" type="number" min="1" step="1" inputmode="numeric"></div>
-      <div class="field" data-for="rumah apartemen ruko"><label for="electricity">Electricity (VA)</label><input id="electricity" type="number" min="0" step="any" inputmode="numeric"></div>
+      <div class="field" data-for="house shophouse land"><label for="land_area">Land area (m²)</label><input id="land_area" type="number" min="1" step="any" inputmode="decimal"></div>
+      <div class="field" data-for="house shophouse apartment"><label for="building_area">Building area (m²)</label><input id="building_area" type="number" min="1" step="any" inputmode="decimal"></div>
+      <div class="field" data-for="house apartment"><label for="bedrooms">Bedrooms</label><input id="bedrooms" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="field" data-for="house apartment shophouse"><label for="bathrooms">Bathrooms</label><input id="bathrooms" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="field" data-for="house shophouse"><label for="floors">Floors</label><input id="floors" type="number" min="1" step="1" inputmode="numeric"></div>
+      <div class="field" data-for="house apartment shophouse"><label for="electricity">Electricity (VA)</label><input id="electricity" type="number" min="0" step="any" inputmode="numeric"></div>
       <div class="field"><label for="certificate">Certificate</label><select id="certificate"><option value="">Not sure</option></select></div>
-      <div class="field" data-for="rumah apartemen ruko"><label for="furnishing">Furnishing</label><select id="furnishing"><option value="">Not sure</option></select></div>
+      <div class="field" data-for="house apartment shophouse"><label for="furnishing">Furnishing</label><select id="furnishing"><option value="">Not sure</option></select></div>
     </div>
 
     <details class="more">
       <summary>More details (optional)</summary>
       <div class="grid">
         <div class="field"><label for="road_access">Road access</label><select id="road_access">
-          <option value="">Not sure</option><option value="gang_motor">Alley / motorbike only</option>
-          <option value="1_mobil">Fits 1 car</option><option value="2_mobil">Fits 2 cars</option>
-          <option value="jalan_raya">On a main road</option></select></div>
-        <div class="field" data-for="rumah apartemen ruko"><label for="condition">Building condition</label><select id="condition">
-          <option value="">Not sure</option><option value="baru">New</option>
-          <option value="renovasi">Recently renovated</option><option value="siap_huni">Move-in ready</option>
-          <option value="perlu_renovasi">Needs renovation</option><option value="hitung_tanah">Priced as land only</option></select></div>
+          <option value="">Not sure</option><option value="alley_motorbike">Alley / motorbike only</option>
+          <option value="1_car">Fits 1 car</option><option value="2_cars">Fits 2 cars</option>
+          <option value="main_road">On a main road</option></select></div>
+        <div class="field" data-for="house apartment shophouse"><label for="condition">Building condition</label><select id="condition">
+          <option value="">Not sure</option><option value="new">New</option>
+          <option value="renovated">Recently renovated</option><option value="move_in_ready">Move-in ready</option>
+          <option value="needs_renovation">Needs renovation</option><option value="land_value_only">Priced as land only</option></select></div>
         <div class="field"><label for="usage">Usage</label><select id="usage">
-          <option value="">Not sure</option><option value="hunian">Home</option>
-          <option value="kos_kontrakan">Boarding house / rental units</option><option value="usaha">Business / office</option>
-          <option value="gudang_industri">Warehouse / industrial</option></select></div>
-        <div class="field" data-for="rumah ruko apartemen"><label for="year_built">Year built</label><input id="year_built" type="number" min="1900" max="2030" step="1" inputmode="numeric"></div>
-        <div class="field" data-for="rumah ruko tanah"><label for="frontage_m">Frontage (m)</label><input id="frontage_m" type="number" min="1" step="any" inputmode="decimal"></div>
+          <option value="">Not sure</option><option value="home">Home</option>
+          <option value="boarding_rental">Boarding house / rental units</option><option value="business">Business / office</option>
+          <option value="warehouse_industrial">Warehouse / industrial</option></select></div>
+        <div class="field" data-for="house shophouse apartment"><label for="year_built">Year built</label><input id="year_built" type="number" min="1900" max="2030" step="1" inputmode="numeric"></div>
+        <div class="field" data-for="house shophouse land"><label for="frontage_m">Frontage (m)</label><input id="frontage_m" type="number" min="1" step="any" inputmode="decimal"></div>
       </div>
       <div class="checks">
-        <label data-for="rumah ruko tanah"><input type="checkbox" id="hook"> Corner lot</label>
-        <label data-for="rumah tanah"><input type="checkbox" id="in_cluster"> In a gated cluster</label>
-        <label data-for="rumah apartemen"><input type="checkbox" id="pool"> Private pool</label>
+        <label data-for="house shophouse land"><input type="checkbox" id="corner_lot"> Corner lot</label>
+        <label data-for="house land"><input type="checkbox" id="in_cluster"> In a gated cluster</label>
+        <label data-for="house apartment"><input type="checkbox" id="pool"> Private pool</label>
         <label><input type="checkbox" id="leasehold"> Leasehold</label>
       </div>
     </details>
@@ -187,7 +187,7 @@ function syncFields() {
 document.querySelectorAll("input[name=property_type]").forEach(r => r.addEventListener("change", syncFields));
 syncFields();
 
-const NICE = {shm: "SHM (freehold)", hgb: "HGB (right to build)", strata: "Strata title", girik: "Girik (customary)", lainnya: "Other",
+const NICE = {freehold: "Freehold (SHM)", right_to_build: "Right to build (HGB)", strata: "Strata title", customary: "Customary (girik)", other: "Other",
               furnished: "Furnished", semi_furnished: "Semi-furnished", non_furnished: "Unfurnished"};
 fetch("/api/meta").then(r => r.ok ? r.json() : Promise.reject(r)).then(m => {
   for (const [id, list] of [["certificate", m.certificates], ["furnishing", m.furnishings]])
@@ -210,7 +210,7 @@ $("form").addEventListener("submit", async ev => {
     certificate: sel("certificate"), furnishing: sel("furnishing"),
     road_access: sel("road_access"), condition: sel("condition"), usage: sel("usage"),
     year_built: num("year_built"), frontage_m: num("frontage_m"),
-    hook: chk("hook"), in_cluster: chk("in_cluster"), pool: chk("pool"), leasehold: chk("leasehold"),
+    corner_lot: chk("corner_lot"), in_cluster: chk("in_cluster"), pool: chk("pool"), leasehold: chk("leasehold"),
   };
   if (!body.land_area && !body.building_area) { $("error").textContent = "Enter the land area or the building area."; return; }
   $("go").disabled = true; $("go").textContent = "Estimating…";
@@ -226,8 +226,18 @@ $("form").addEventListener("submit", async ev => {
   }
 });
 
+const KIND = {house: "House", apartment: "Apartment", shophouse: "Shophouse", land: "Land"};
+// "Kota Tangerang Selatan" -> "South Tangerang City", "Kab. Bandung" -> "Bandung Regency"
+const DIRECTION = {Selatan: "South", Utara: "North", Barat: "West", Timur: "East", Pusat: "Central", Tengah: "Central", Tenggara: "Southeast"};
+function cityName(s) {
+  if (!s) return s;
+  const m = s.match(/^(Kota|Kab\.?|Kabupaten)\s+(.*)$/);
+  const name = (m ? m[2] : s).replace(/^(.*) (Selatan|Utara|Barat|Timur|Pusat|Tengah|Tenggara)$/, (_, n, d) => DIRECTION[d] + " " + n);
+  return m ? name + (m[1] === "Kota" ? " City" : " Regency") : name;
+}
+
 function render(d) {
-  const per = d.listing_type === "sewa" ? " / year" : "";
+  const per = d.listing_type === "rent" ? " / year" : "";
   $("result").style.display = "block";
   $("conf").textContent = d.confidence + " confidence"; $("conf").className = "badge " + d.confidence;
   $("mid").textContent = rp(d.mid) + per;
@@ -249,7 +259,7 @@ function render(d) {
   }
 
   const L_ = d.location, facts = [
-    ["Area", [d.region.district, d.region.city].filter(Boolean).join(", ")],
+    ["Area", [d.region.district, cityName(d.region.city)].filter(Boolean).join(", ")],
     ["Nearest road", L_.near_road_class], ["Main road", km(L_.dist_major_road_km)],
     ["Toll gate", L_.dist_toll_km >= 8 ? "> 6 km" : km(L_.dist_toll_km)],
     ["Station", L_.dist_station_km >= 4 ? "> 3 km" : km(L_.dist_station_km)],
@@ -259,7 +269,7 @@ function render(d) {
     ["Market", L_.dist_market_km >= 4 ? "> 3 km" : km(L_.dist_market_km)],
     ["Amenities in 1 km", L_.poi_total_1km],
     ["Density", L_.pop_density == null ? "–" : Math.round(L_.pop_density).toLocaleString("en-US") + " people/km²"],
-    ["Minimum wage", rp(L_.umr)], ["City centre", km(L_.dist_city_center_km)],
+    ["Minimum wage", rp(L_.min_wage)], ["City centre", km(L_.dist_city_center_km)],
   ];
   const fx = $("facts"); fx.innerHTML = "";
   for (const [k, v] of facts) {
@@ -272,7 +282,7 @@ function render(d) {
   for (const c of d.comps) {
     const tr = document.createElement("tr"), t1 = document.createElement("td"), t2 = document.createElement("td");
     const link = document.createElement("a");
-    link.textContent = c.title || "Listing"; link.rel = "noopener noreferrer"; link.target = "_blank";
+    link.textContent = [KIND[c.property_type], c.bedrooms ? c.bedrooms + " bedrooms" : null, c.building_area && c.land_area ? Math.round(c.building_area) + " m² built" : null].filter(Boolean).join(", "); link.rel = "noopener noreferrer"; link.target = "_blank";
     if (/^https:\/\//.test(c.url || "")) link.href = c.url;
     const meta = document.createElement("div"); meta.className = "sub";
     meta.textContent = [c.district, Math.round(c.area) + " m²", km(c.dist_km), c.posted_year].filter(Boolean).join(" · ");
@@ -281,7 +291,7 @@ function render(d) {
     tr.append(t1, t2); tb.append(tr);
   }
   if (!d.comps.length) tb.innerHTML = "<tr><td>No comparable listings near this point.</td></tr>";
-  $("note").textContent = "Based on " + d.basis + ". Most source listings are located only to village (kelurahan) or district level, so differences between streets are not fully captured. The nearest listing is " + km(d.nearest_listing_km) + " away.";
+  $("note").textContent = "Based on " + d.basis + ". Most source listings are located only to village or district level, so differences between streets are not fully captured. The nearest listing is " + km(d.nearest_listing_km) + " away.";
   $("result").scrollIntoView({behavior: "smooth", block: "start"});
 }
 </script>

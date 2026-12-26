@@ -1,8 +1,9 @@
 """(Re)write SOURCE.md for each settlement_history dataset with the on-disk file list."""
+from pathlib import Path
 import os
 import time
 
-LAKE = r"C:\dev\hargawajar\data\lake\settlement_history"
+LAKE = str(Path(__file__).resolve().parents[2] / "data/lake/settlement_history")
 TODAY = time.strftime("%Y-%m-%d")
 
 
@@ -38,11 +39,11 @@ GHSL = r"""# GHSL — Global Human Settlement Layer, release R2023A (EU JRC)
 - **Licence**: CC BY 4.0, (c) European Union. Attribution: "GHSL Data Package 2023, European Commission, Joint
   Research Centre" + the per-product citation (Pesaresi & Politis 2023 for BUILT-S/V/H/C; Schiavina, Freire,
   Carioli & MacManus 2023 for POP; Schiavina, Melchiorri & Pesaresi 2023 for SMOD). See `GHSL_Data_Package_2023_light.pdf`.
-- **Fetched**: 2026-12-10 .. __TODAY__ by `scripts\lake\settlement_history_ghsl.py` (resumable; `_manifest.json` records
+- **Fetched**: 2026-12-10 .. __TODAY__ by `scripts/lake/settlement_history_ghsl.py` (resumable; `_manifest.json` records
   every tile: url, zip member, bytes, CRC32). The script range-downloads only the GeoTIFF member of each tile zip
   (the zips also hold a 1.4 MB PDF copy each); files on disk are the original, unmodified GeoTIFFs.
 - **DOWNLOAD IS PARTIAL** - the JRC host delivers 10-100 kB/s from here. Check progress with
-  `python scripts\lake\settlement_history_ghsl.py --list`; rerun without arguments to continue.
+  `python scripts/lake/settlement_history_ghsl.py --list`; rerun without arguments to continue.
 - **1 km fallback**: `*_4326_30ss` folders hold the same BUILT_S / BUILT_V / POP layers at 30 arc-second
   (~1 km; BUILT_S uint32 m2 per 30ss cell, BUILT_V m3, POP people) for ALL Indonesian tiles - use them where
   the 3ss tile of a region has not arrived yet.
@@ -100,7 +101,7 @@ WORLDPOP = r"""# WorldPop — Indonesia population rasters
 - **Licence**: CC BY 4.0. Attribution: "WorldPop (www.worldpop.org), School of Geography and Environmental
   Science, University of Southampton" + dataset DOI (e.g. 10.5258/SOTON/WP00647 for 2000-2020 1 km UNadj,
   10.5258/SOTON/WP00660 for 2020 constrained); R2025A: cite WorldPop Global2 R2025A release note.
-- **Fetched**: __TODAY__ by `scripts\lake\settlement_history_worldpop.py` (resumable, original file names).
+- **Fetched**: __TODAY__ by `scripts/lake/settlement_history_worldpop.py` (resumable, original file names).
 - **CRS**: EPSG:4326 for all. 1 km = 30 arc-second (0.0083333 deg); 100 m = 3 arc-second (0.00083333 deg).
 - **Coverage**: whole Indonesia (lon 94.97..141.02, lat -11.02..6.08).
 
@@ -133,7 +134,7 @@ WSFEVO = r"""# WSF Evolution 1985-2015 (DLR World Settlement Footprint Evolution
 - **Licence**: CC BY 4.0. Attribution: "World Settlement Footprint (WSF) Evolution, (c) DLR 2021"; cite Marconcini,
   Metz-Marconcini, Esch & Gorelick (2021), "Understanding Current Trends in Global Urbanisation - The World
   Settlement Footprint Suite", GI_Forum 9(1), 33-38, doi:10.1553/giscience2021_01_s33.
-- **Fetched**: __TODAY__ by `scripts\lake\settlement_history_wsf_evolution.py` (resumable).
+- **Fetched**: __TODAY__ by `scripts/lake/settlement_history_wsf_evolution.py` (resumable).
 - **Coverage**: every existing tile intersecting lon 94.5..141.5, lat -11.5..6.5 (161 tiles; all-ocean tiles do not exist).
 - **Tiles**: 2 x 2 degree (+ ~0.01 deg overlap), named by lower-left corner (even degrees). 7497 x 7497 px.
 - **CRS / resolution**: EPSG:4326, 0.00026949 deg (~30 m, Landsat-derived).
@@ -152,7 +153,7 @@ WSF2019 = r"""# WSF 2019 (DLR World Settlement Footprint 2019 v1)
 
 - **Source**: https://download.geoservice.dlr.de/WSF2019/files/WSF2019_v1_<lon>_<lat>.tif (see `WSF2019_README.txt`)
 - **Licence**: CC BY 4.0. Cite Marconcini et al. (2021), doi:10.1553/giscience2021_01_s33.
-- **Fetched**: __TODAY__ by `scripts\lake\settlement_history_wsf2019.py` (resumable).
+- **Fetched**: __TODAY__ by `scripts/lake/settlement_history_wsf2019.py` (resumable).
 - **Coverage**: tiles intersecting lon 94.5..141.5, lat -11.5..6.5. 2 x 2 degree tiles + 0.1 deg buffer, named by lower-left corner.
 - **CRS / resolution**: EPSG:4326, ~10 m (Sentinel-1 + Sentinel-2, year 2019).
 - **Band 1 (uint8)**: 255 = settlement, 0 = non-settlement.
@@ -170,7 +171,7 @@ HRSL = r"""# Meta / CIESIN High Resolution Settlement Layer (HRSL) — Indonesia
 - **Licence**: CC BY 4.0 International. Attribution: "Facebook Connectivity Lab and Center for International Earth
   Science Information Network - CIESIN - Columbia University. 2016. High Resolution Settlement Layer (HRSL).
   Source imagery for HRSL (c) 2016 DigitalGlobe."
-- **Fetched**: __TODAY__ by `scripts\lake\settlement_history_hrsl.py` (`--all` adds men/women/children<5/youth 15-24/
+- **Fetched**: __TODAY__ by `scripts/lake/settlement_history_hrsl.py` (`--all` adds men/women/children<5/youth 15-24/
   elderly 60+/women 15-49 geotiffs, ~187 MB each; not downloaded).
 - **Content**: zip with one GeoTIFF `idn_general_2020.tif`, EPSG:4326, 1 arc-second (0.00027778 deg, ~30 m),
   169200 x 64800 px, lon 95.0..142.0, lat -11.0..7.0; band 1 (float64) = estimated number of people per

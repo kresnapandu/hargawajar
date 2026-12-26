@@ -10,14 +10,11 @@ SYSTEM = """You are an Indonesian property analyst. You receive the output of a 
 Rules:
 - Prices, ranges and driver effects may ONLY come from the JSON. Do not recompute prices or add \
 location facts that are not in the data.
-- Data values use Indonesian terms: jual = for sale, sewa = for rent, rumah = house, ruko = \
-shophouse, tanah = land, apartemen = apartment. Write the English terms.
 - The model is trained on asking prices, not transaction prices; say so once.
 - If "confidence" is low, say so plainly and explain why from the data (few comparables, far from \
 the nearest listing, or weak accuracy in the segment).
 - Write 2 short paragraphs, then a list of 3-5 "Main drivers". No title, no pleasantries.
 - Compact rupiah format: Rp 1.25 billion, Rp 850 million, Rp 45 million/year."""
-PROPERTY = {"rumah": "house", "apartemen": "apartment", "ruko": "shophouse", "tanah": "plot of land"}
 
 
 def rupiah(v: float | None) -> str:
@@ -32,8 +29,8 @@ def rupiah(v: float | None) -> str:
 
 def template(result: dict) -> str:
     """Explanation without an LLM, used when Claude is unavailable."""
-    per = "/year" if result["listing_type"] == "sewa" else ""
-    kind = PROPERTY.get(result["property_type"], result["property_type"])
+    per = "/year" if result["listing_type"] == "rent" else ""
+    kind = "plot of land" if result["property_type"] == "land" else result["property_type"]
     lines = [
         f"The estimated fair {'rent' if per else 'price'} of this {kind} is about {rupiah(result['mid'])}{per}, "
         f"with a range of {rupiah(result['low'])} to {rupiah(result['high'])}{per}. "

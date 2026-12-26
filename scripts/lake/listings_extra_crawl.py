@@ -5,7 +5,7 @@ Output: data/lake/listings_extra/listings_extra.sqlite
     listings     columns = hargawajar.db.LISTING_COLS + `extra` (JSON: year built, road width, etc.)
     frontier     detail URLs (random sample from sitemaps / search result pages), status per URL
     index_pages  sitemaps & search pages used for URL discovery
-    volume       listing URL count per sitemap per (jual/sewa, type) -> population size
+    volume       listing URL count per sitemap per (sale/rent, type) -> population size
 
 Polite: project User-Agent, robots.txt checked twice (Fetcher's parser + the wildcard matcher here),
 per-host delay (rumah123 5 s, others 3 s), one connection per host, stops on repeated 403/429.
@@ -51,8 +51,8 @@ config.HOST_DELAY.update({m.HOST: m.CRAWL_DELAY for m in ADAPTERS.values()})
 
 # Sample share per stratum: shophouses & land for sale are oversampled on purpose.
 QUOTA_SHARE = {
-    ("jual", "ruko"): 0.22, ("jual", "tanah"): 0.22, ("jual", "rumah"): 0.18, ("jual", "apartemen"): 0.08,
-    ("sewa", "ruko"): 0.12, ("sewa", "rumah"): 0.10, ("sewa", "apartemen"): 0.04, ("sewa", "tanah"): 0.04,
+    ("sale", "shophouse"): 0.22, ("sale", "land"): 0.22, ("sale", "house"): 0.18, ("sale", "apartment"): 0.08,
+    ("rent", "shophouse"): 0.12, ("rent", "house"): 0.10, ("rent", "apartment"): 0.04, ("rent", "land"): 0.04,
 }
 PER_INDEX_CAP = 150         # max URLs per stratum taken from one sitemap file
 FRESH_DAYS = 400            # sitemap URLs with an older lastmod than this are not sampled
@@ -217,7 +217,7 @@ class PortalWorker:
         counts: dict[tuple[str, str], list[int]] = {}
         for u, lastmod in res.listings:
             kind = (page.listing_type, page.property_type) if page.listing_type else self.mod.classify_url(u)
-            kind = kind or ("-", "lain")
+            kind = kind or ("-", "other")
             fresh = not (lastmod and lastmod[:10] < self.cutoff)
             c = counts.setdefault(kind, [0, 0])
             c[0] += 1
@@ -377,7 +377,7 @@ def fix_geo(con: sqlite3.Connection) -> dict:
             if r["city"] and r["district"]:
                 by_name[(r["city"].lower(), r["district"].lower())] = (e["district_lat"], e["district_lon"])
     shared: dict[tuple[str, float, float], int] = {}
-    for r in con.execute("SELECT source, lat, lon FROM listings WHERE lat IS NOT NULL AND property_type<>'apartemen'"):
+    for r in con.execute("SELECT source, lat, lon FROM listings WHERE lat IS NOT NULL AND property_type<>'apartment'"):
         k = (r["source"], round(r["lat"], 5), round(r["lon"], 5))
         shared[k] = shared.get(k, 0) + 1
     changed = {"centroid": 0, "shared": 0, "verified": 0}
@@ -387,7 +387,7 @@ def fix_geo(con: sqlite3.Connection) -> dict:
         level = lookup(r["lat"], r["lon"]) if r["source"] in ("99co", "rumah123") else None
         if level:
             changed["centroid"] += 1
-        elif r["property_type"] != "apartemen" and shared.get((r["source"], round(r["lat"], 5), round(r["lon"], 5)), 0) >= 3:
+        elif r["property_type"] != "apartment" and shared.get((r["source"], round(r["lat"], 5), round(r["lon"], 5)), 0) >= 3:
             level = "shared_point"
             changed["shared"] += 1
         elif (r["geo_precision"] == "unverified" and r["city"] and r["district"]

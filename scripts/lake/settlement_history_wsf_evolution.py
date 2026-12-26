@@ -8,6 +8,7 @@ EPSG:4326; pixel value = year (1985..2015) in which the pixel was first detected
 Resumable: skips files whose size equals the server Content-Length; `.part` + Range resume.
 Usage: python settlement_history_wsf_evolution.py [--list]
 """
+from pathlib import Path
 import argparse
 import os
 import re
@@ -18,7 +19,7 @@ import requests
 
 BASE = "https://download.geoservice.dlr.de/WSF_EVO/files/"
 UA = {"User-Agent": "hargawajar-research/0.1"}
-OUT = r"C:\dev\hargawajar\data\lake\settlement_history\wsf_evolution\tiles"
+OUT = str(Path(__file__).resolve().parents[2] / "data/lake/settlement_history/wsf_evolution/tiles")
 LON0, LON1, LAT0, LAT1 = 94.5, 141.5, -11.5, 6.5
 _last = [0.0]
 

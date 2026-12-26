@@ -8,6 +8,7 @@ Usage:
   python settlement_history_worldpop.py --group 1  # one group (see GROUPS)
   python settlement_history_worldpop.py --list
 """
+from pathlib import Path
 import argparse
 import os
 import sys
@@ -17,7 +18,7 @@ import requests
 
 W = "https://data.worldpop.org/GIS"
 UA = {"User-Agent": "hargawajar-research/0.1"}
-OUT = r"C:\dev\hargawajar\data\lake\settlement_history\worldpop"
+OUT = str(Path(__file__).resolve().parents[2] / "data/lake/settlement_history/worldpop")
 _last = [0.0]
 
 

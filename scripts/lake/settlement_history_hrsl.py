@@ -1,4 +1,5 @@
 """Download Meta (Data for Good) / CIESIN High Resolution Settlement Layer population for Indonesia
+from pathlib import Path
 from HDX (dataset `indonesia-high-resolution-population-density-maps-demographic-estimates`).
 
 1 arc-second (~30 m) GeoTIFF, people per pixel, single epoch (2020 estimates). Resource URLs are
@@ -22,7 +23,7 @@ import requests
 
 API = "https://data.humdata.org/api/3/action/package_show?id=indonesia-high-resolution-population-density-maps-demographic-estimates"
 UA = {"User-Agent": "hargawajar-research/0.1"}
-OUT = r"C:\dev\hargawajar\data\lake\settlement_history\hrsl_meta"
+OUT = str(Path(__file__).resolve().parents[2] / "data/lake/settlement_history/hrsl_meta")
 
 
 def convert(zpath):

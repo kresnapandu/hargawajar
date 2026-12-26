@@ -8,9 +8,10 @@ count (fractional building count), volume_m3 (sum mean-height * cell area), bldg
 (volume / built_m2 = presence-weighted mean building height), n_cells.
 Overlapping tiles are de-duplicated on a local grid (see series_at).
 CLI: python google_buildings_temporal_query.py <lat> <lon> [radius_m]"""
+from pathlib import Path
 import os, sys, csv, functools
 import numpy as np
-OUT = r"C:\dev\hargawajar\data\lake\google_buildings\temporal\agg64m"
+OUT = str(Path(__file__).resolve().parents[2] / "data/lake/google_buildings/temporal/agg64m")
 YEARS = list(range(2016, 2024)); SIZE = 12500.0
 
 @functools.lru_cache(1)

@@ -2,13 +2,13 @@
 
 Writes data/lake/gt_landvalue/_discovery/agol_candidates.json (item + layer metadata, counts).
 Read-only metadata calls to the public ArcGIS sharing REST API; >=1 s between requests.
-Run: C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\gt_landvalue_agol_discover.py
+Run: python scripts/lake/gt_landvalue_agol_discover.py
 """
 import json, time, sys, re
 from pathlib import Path
 import requests
 
-OUT = Path(r"C:\dev\hargawajar\data\lake\gt_landvalue\_discovery\agol_candidates.json")
+OUT = Path(__file__).resolve().parents[2] / "data/lake/gt_landvalue/_discovery/agol_candidates.json"
 S = requests.Session(); S.headers["User-Agent"] = "hargawajar-research/0.1"
 TERMS = ["zona nilai tanah", "ZNT", "NJOP", "nilai jual objek pajak", "harga tanah", "nilai tanah",
          "peta ZNT", "PBB zona", "nilai pasar tanah", "owner:dki_dpmptsp", "owner:penilaian_tanah",

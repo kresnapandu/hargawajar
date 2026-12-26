@@ -18,14 +18,14 @@ y = np.log(d.price.to_numpy())
 cats = {c: sorted(pd.concat([d, znt])[c].dropna().unique().tolist()) for c in CATEGORICAL}
 pred = np.full(len(d), np.nan)
 for tr, te in folds(d, how):
-    for lt in ("jual", "sewa"):
+    for lt in ("sale", "rent"):
         a = d.iloc[tr]
         a = a[(a.listing_type == lt) & (a.source == "pinhome")].reset_index(drop=True)
         b = d.iloc[te]
         b = b[b.listing_type == lt].copy()
         a[NB_FEATURES] = neighbor_features(a, a, leave_one_out=True)
         b[NB_FEATURES] = neighbor_features(a, b, leave_one_out=False)
-        if lt == "jual":
+        if lt == "sale":
             z = znt.copy()
             z[NB_FEATURES] = neighbor_features(a, z, leave_one_out=False)
             a = pd.concat([a, z], ignore_index=True)

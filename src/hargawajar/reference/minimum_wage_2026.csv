@@ -1,0 +1,292 @@
+level,province,name,wage_idr
+province,Aceh,Aceh,3932552
+province,Sumatera Barat,Sumatera Barat,3182955
+province,Riau,Riau,3780496
+province,Jambi,Jambi,3471497
+province,Sumatera Selatan,Sumatera Selatan,3942963
+province,Bengkulu,Bengkulu,2827250
+province,Lampung,Lampung,3047734
+province,Kepulauan Bangka Belitung,Kepulauan Bangka Belitung,4035000
+province,Kepulauan Riau,Kepulauan Riau,3879520
+province,DKI Jakarta,DKI Jakarta,5729876
+province,Jawa Barat,Jawa Barat,2317601
+province,Jawa Tengah,Jawa Tengah,2327386
+province,DI Yogyakarta,DI Yogyakarta,2417495
+province,Jawa Timur,Jawa Timur,2446881
+province,Banten,Banten,3100881
+province,Bali,Bali,3207459
+province,Nusa Tenggara Barat,Nusa Tenggara Barat,2673861
+province,Nusa Tenggara Timur,Nusa Tenggara Timur,2455898
+province,Kalimantan Barat,Kalimantan Barat,3054552
+province,Kalimantan Tengah,Kalimantan Tengah,3686138
+province,Kalimantan Selatan,Kalimantan Selatan,3725000
+province,Kalimantan Timur,Kalimantan Timur,3762431
+province,Sulawesi Utara,Sulawesi Utara,4002630
+province,Sulawesi Tengah,Sulawesi Tengah,3179565
+province,Sulawesi Selatan,Sulawesi Selatan,3921089
+province,Sulawesi Tenggara,Sulawesi Tenggara,3306496
+province,Gorontalo,Gorontalo,3405144
+province,Sulawesi Barat,Sulawesi Barat,3315935
+province,Maluku,Maluku,3334490
+province,Papua Barat,Papua Barat,3841000
+province,Papua,Papua,4436283
+city,Aceh,Kabupaten Aceh Tamiang,3978204
+city,Aceh,Kota Banda Aceh,4162965
+city,Sumatera Utara,Kabupaten Asahan,3531361
+city,Sumatera Utara,Kabupaten Batu Bara,3970000
+city,Sumatera Utara,Kabupaten Deli Serdang,4041543
+city,Sumatera Utara,Kabupaten Karo,3843153
+city,Sumatera Utara,Kabupaten Labuhanbatu,3748181
+city,Sumatera Utara,Kabupaten Labuhanbatu Selatan,3690000
+city,Sumatera Utara,Kabupaten Labuhanbatu Utara,3603415
+city,Sumatera Utara,Kabupaten Langkat,3402892
+city,Sumatera Utara,Kabupaten Padang Lawas,3478237
+city,Sumatera Utara,Kabupaten Serdang Bedagai,3605983
+city,Sumatera Utara,Kabupaten Simalungun,3351403
+city,Sumatera Utara,Kabupaten Tapanuli Selatan,3567941
+city,Sumatera Utara,Kabupaten Tapanuli Tengah,3509004
+city,Sumatera Utara,Kabupaten Tapanuli Utara,3307618
+city,Sumatera Utara,Kabupaten Toba,3404422
+city,Sumatera Utara,Kota Binjai,3367914
+city,Sumatera Utara,Kota Medan,4335198
+city,Sumatera Utara,Kota Padangsidimpuan,3416803
+city,Sumatera Utara,Kota Sibolga,3668668
+city,Sumatera Utara,Kota Tanjungbalai,3496857
+city,Sumatera Utara,Kota Tebing Tinggi,3229958
+city,Riau,Kabupaten Bengkalis,4155318
+city,Riau,Kabupaten Indragiri Hulu,3988406
+city,Riau,Kabupaten Kampar,3898211
+city,Riau,Kabupaten Kuantan Singingi,3949467
+city,Riau,Kabupaten Pelalawan,3894261
+city,Riau,Kabupaten Rokan Hilir,3783053
+city,Riau,Kabupaten Rokan Hulu,3819353
+city,Riau,Kabupaten Siak,4001327
+city,Riau,Kota Dumai,4431175
+city,Riau,Kota Pekanbaru,3998179
+city,Jambi,Kabupaten Muaro Jambi,3651917
+city,Jambi,Kabupaten Sarolangun,3533562
+city,Jambi,Kabupaten Tanjung Jabung Barat,3551430
+city,Jambi,Kabupaten Tanjung Jabung Timur,3486521
+city,Jambi,Kota Jambi,3868963
+city,Sumatera Selatan,Kabupaten Banyuasin,3976492
+city,Sumatera Selatan,Kabupaten Lahat,4041420
+city,Sumatera Selatan,Kabupaten Muara Enim,4178363
+city,Sumatera Selatan,Kabupaten Musi Banyuasin,4039054
+city,Sumatera Selatan,Kabupaten Musi Rawas,4058812
+city,Sumatera Selatan,Kabupaten Musi Rawas Utara,4047385
+city,Sumatera Selatan,Kota Palembang,4192837
+city,Bengkulu,Kabupaten Bengkulu Tengah,2945142
+city,Bengkulu,Kabupaten Bengkulu Utara,2906159
+city,Bengkulu,Kabupaten Mukomuko,3217086
+city,Bengkulu,Kabupaten Rejang Lebong,2841749
+city,Bengkulu,Kota Bengkulu,3089219
+city,Lampung,Kabupaten Lampung Selatan,3219609
+city,Lampung,Kabupaten Mesuji,3227333
+city,Lampung,Kabupaten Way Kanan,3215764
+city,Lampung,Kota Bandar Lampung,3491889
+city,Lampung,Kota Metro,3050498
+city,Kepulauan Riau,Kabupaten Bintan,4583221
+city,Kepulauan Riau,Kabupaten Karimun,4241935
+city,Kepulauan Riau,Kabupaten Kepulauan Anambas,4279851
+city,Kepulauan Riau,Kota Batam,5357982
+city,Jawa Barat,Kabupaten Bandung,3972202
+city,Jawa Barat,Kabupaten Bekasi,5938885
+city,Jawa Barat,Kabupaten Bogor,5161769
+city,Jawa Barat,Kabupaten Ciamis,2373644
+city,Jawa Barat,Kabupaten Cirebon,2880798
+city,Jawa Barat,Kabupaten Garut,2472227
+city,Jawa Barat,Kabupaten Indramayu,2910254
+city,Jawa Barat,Kabupaten Karawang,5886853
+city,Jawa Barat,Kabupaten Kuningan,2369380
+city,Jawa Barat,Kabupaten Majalengka,2595368
+city,Jawa Barat,Kabupaten Pangandaran,2351250
+city,Jawa Barat,Kabupaten Purwakarta,5052856
+city,Jawa Barat,Kabupaten Subang,3737482
+city,Jawa Barat,Kabupaten Sumedang,3949856
+city,Jawa Barat,Kabupaten Tasikmalaya,2871874
+city,Jawa Barat,Kota Bandung,4737678
+city,Jawa Barat,Kota Bogor,5437203
+city,Jawa Barat,Kota Cimahi,4090568
+city,Jawa Barat,Kota Cirebon,2878646
+city,Jawa Barat,Kota Depok,5522662
+city,Jawa Barat,Kota Sukabumi,3192807
+city,Jawa Barat,Kota Tasikmalaya,2980336
+city,Jawa Tengah,Kabupaten Banjarnegara,2327813
+city,Jawa Tengah,Kabupaten Banyumas,2474599
+city,Jawa Tengah,Kabupaten Batang,2708520
+city,Jawa Tengah,Kabupaten Blora,2345695
+city,Jawa Tengah,Kabupaten Boyolali,2537949
+city,Jawa Tengah,Kabupaten Brebes,2400350
+city,Jawa Tengah,Kabupaten Cilacap,2773184
+city,Jawa Tengah,Kabupaten Demak,3122805
+city,Jawa Tengah,Kabupaten Grobogan,2399186
+city,Jawa Tengah,Kabupaten Jepara,2756501
+city,Jawa Tengah,Kabupaten Karanganyar,2592154
+city,Jawa Tengah,Kabupaten Kebumen,2400000
+city,Jawa Tengah,Kabupaten Kendal,2992994
+city,Jawa Tengah,Kabupaten Klaten,2538691
+city,Jawa Tengah,Kabupaten Kudus,2818585
+city,Jawa Tengah,Kabupaten Magelang,2607790
+city,Jawa Tengah,Kabupaten Pati,2485000
+city,Jawa Tengah,Kabupaten Pekalongan,2633700
+city,Jawa Tengah,Kabupaten Pemalang,2433254
+city,Jawa Tengah,Kabupaten Purbalingga,2474722
+city,Jawa Tengah,Kabupaten Purworejo,2401962
+city,Jawa Tengah,Kabupaten Rembang,2386305
+city,Jawa Tengah,Kabupaten Semarang,2940088
+city,Jawa Tengah,Kabupaten Sragen,2337700
+city,Jawa Tengah,Kabupaten Sukoharjo,2500000
+city,Jawa Tengah,Kabupaten Tegal,2484162
+city,Jawa Tengah,Kabupaten Temanggung,2397000
+city,Jawa Tengah,Kabupaten Wonogiri,2335126
+city,Jawa Tengah,Kabupaten Wonosobo,2455038
+city,Jawa Tengah,Kota Magelang,2429285
+city,Jawa Tengah,Kota Pekalongan,2700926
+city,Jawa Tengah,Kota Salatiga,2698273
+city,Jawa Tengah,Kota Semarang,3701709
+city,Jawa Tengah,Kota Surakarta,2570000
+city,Jawa Tengah,Kota Tegal,2526510
+city,DI Yogyakarta,Kabupaten Bantul,2509001
+city,DI Yogyakarta,Kabupaten Gunungkidul,2468378
+city,DI Yogyakarta,Kabupaten Kulon Progo,2504520
+city,DI Yogyakarta,Kabupaten Sleman,2624387
+city,DI Yogyakarta,Kota Yogyakarta,2827593
+city,Jawa Timur,Kabupaten Bangkalan,2550274
+city,Jawa Timur,Kabupaten Banyuwangi,2989145
+city,Jawa Timur,Kabupaten Blitar,2567744
+city,Jawa Timur,Kabupaten Bojonegoro,2685983
+city,Jawa Timur,Kabupaten Bondowoso,2496886
+city,Jawa Timur,Kabupaten Gresik,5195401
+city,Jawa Timur,Kabupaten Jember,3012197
+city,Jawa Timur,Kabupaten Jombang,3320770
+city,Jawa Timur,Kabupaten Kediri,2651603
+city,Jawa Timur,Kabupaten Lamongan,3196328
+city,Jawa Timur,Kabupaten Lumajang,2578320
+city,Jawa Timur,Kabupaten Madiun,2553221
+city,Jawa Timur,Kabupaten Magetan,2553866
+city,Jawa Timur,Kabupaten Malang,3802862
+city,Jawa Timur,Kabupaten Mojokerto,5176101
+city,Jawa Timur,Kabupaten Nganjuk,2564627
+city,Jawa Timur,Kabupaten Ngawi,2556815
+city,Jawa Timur,Kabupaten Pacitan,2514892
+city,Jawa Timur,Kabupaten Pamekasan,2528004
+city,Jawa Timur,Kabupaten Pasuruan,5187681
+city,Jawa Timur,Kabupaten Ponorogo,2549876
+city,Jawa Timur,Kabupaten Probolinggo,3164526
+city,Jawa Timur,Kabupaten Sampang,2484443
+city,Jawa Timur,Kabupaten Sidoarjo,5191541
+city,Jawa Timur,Kabupaten Situbondo,2483962
+city,Jawa Timur,Kabupaten Sumenep,2553688
+city,Jawa Timur,Kabupaten Trenggalek,2530313
+city,Jawa Timur,Kabupaten Tuban,3229092
+city,Jawa Timur,Kabupaten Tulungagung,2628190
+city,Jawa Timur,Kota Batu,3562484
+city,Jawa Timur,Kota Blitar,2639518
+city,Jawa Timur,Kota Kediri,2742806
+city,Jawa Timur,Kota Madiun,2588794
+city,Jawa Timur,Kota Malang,3736101
+city,Jawa Timur,Kota Mojokerto,3208556
+city,Jawa Timur,Kota Pasuruan,3555301
+city,Jawa Timur,Kota Probolinggo,3045172
+city,Jawa Timur,Kota Surabaya,5288796
+city,Banten,Kabupaten Lebak,3330011
+city,Banten,Kabupaten Pandeglang,3360078
+city,Banten,Kabupaten Serang,5178521
+city,Banten,Kabupaten Tangerang,5210377
+city,Banten,Kota Cilegon,5469923
+city,Banten,Kota Serang,4665928
+city,Banten,Kota Tangerang,5399406
+city,Banten,Kota Tangerang Selatan,5247870
+city,Bali,Kabupaten Badung,3791003
+city,Bali,Kabupaten Gianyar,3316798
+city,Bali,Kabupaten Tabanan,3287679
+city,Bali,Kota Denpasar,3499879
+city,Nusa Tenggara Barat,Kabupaten Bima,2767580
+city,Nusa Tenggara Barat,Kabupaten Dompu,2751290
+city,Nusa Tenggara Barat,Kabupaten Lombok Barat,2712254
+city,Nusa Tenggara Barat,Kabupaten Lombok Tengah,2741526
+city,Nusa Tenggara Barat,Kabupaten Lombok Timur,2744628
+city,Nusa Tenggara Barat,Kabupaten Lombok Utara,2758221
+city,Nusa Tenggara Barat,Kabupaten Sumbawa,2747478
+city,Nusa Tenggara Barat,Kabupaten Sumbawa Barat,3136468
+city,Nusa Tenggara Barat,Kota Mataram,3019015
+city,Nusa Tenggara Timur,Kota Kupang,2532853
+city,Kalimantan Barat,Kabupaten Bengkayang,3252580
+city,Kalimantan Barat,Kabupaten Kapuas Hulu,3106259
+city,Kalimantan Barat,Kabupaten Kayong Utara,3370586
+city,Kalimantan Barat,Kabupaten Ketapang,3561801
+city,Kalimantan Barat,Kabupaten Kubu Raya,3100000
+city,Kalimantan Barat,Kabupaten Landak,3211256
+city,Kalimantan Barat,Kabupaten Melawi,3109431
+city,Kalimantan Barat,Kabupaten Mempawah,3220801
+city,Kalimantan Barat,Kabupaten Sambas,3202663
+city,Kalimantan Barat,Kabupaten Sanggau,3121747
+city,Kalimantan Barat,Kabupaten Sintang,3187965
+city,Kalimantan Barat,Kota Pontianak,3205220
+city,Kalimantan Barat,Kota Singkawang,3247387
+city,Kalimantan Tengah,Kabupaten Barito Selatan,4045059
+city,Kalimantan Tengah,Kabupaten Barito Timur,3716006
+city,Kalimantan Tengah,Kabupaten Barito Utara,4093072
+city,Kalimantan Tengah,Kabupaten Gunung Mas,3770717
+city,Kalimantan Tengah,Kabupaten Kapuas,3710097
+city,Kalimantan Tengah,Kabupaten Katingan,3729767
+city,Kalimantan Tengah,Kabupaten Kotawaringin Barat,3909006
+city,Kalimantan Tengah,Kabupaten Kotawaringin Timur,3756644
+city,Kalimantan Tengah,Kabupaten Lamandau,3938998
+city,Kalimantan Tengah,Kabupaten Murung Raya,3998046
+city,Kalimantan Tengah,Kabupaten Pulang Pisau,3701205
+city,Kalimantan Tengah,Kabupaten Seruyan,4051080
+city,Kalimantan Tengah,Kabupaten Sukamara,3912098
+city,Kalimantan Tengah,Kota Palangka Raya,3724678
+city,Kalimantan Selatan,Kabupaten Kotabaru,3904645
+city,Kalimantan Selatan,Kabupaten Tabalong,3827935
+city,Kalimantan Selatan,Kabupaten Tanah Bumbu,3736000
+city,Kalimantan Selatan,Kota Banjarbaru,3843038
+city,Kalimantan Selatan,Kota Banjarmasin,3855894
+city,Kalimantan Timur,Kabupaten Berau,4391338
+city,Kalimantan Timur,Kabupaten Kutai Barat,4231617
+city,Kalimantan Timur,Kabupaten Kutai Kartanegara,3991797
+city,Kalimantan Timur,Kabupaten Kutai Timur,4067436
+city,Kalimantan Timur,Kabupaten Paser,3776998
+city,Kalimantan Timur,Kota Balikpapan,3856694
+city,Kalimantan Timur,Kota Bontang,3799480
+city,Kalimantan Timur,Kota Samarinda,3983882
+city,Kalimantan Utara,Kabupaten Bulungan,3900396
+city,Kalimantan Utara,Kabupaten Malinau,4040073
+city,Kalimantan Utara,Kabupaten Nunukan,3845251
+city,Kalimantan Utara,Kabupaten Tana Tidung,3870800
+city,Kalimantan Utara,Kota Tarakan,4742169
+city,Sulawesi Utara,Kota Manado,4022017
+city,Sulawesi Tengah,Kabupaten Buol,3198109
+city,Sulawesi Tengah,Kabupaten Morowali,4223000
+city,Sulawesi Tengah,Kabupaten Morowali Utara,4408209
+city,Sulawesi Tengah,Kabupaten Poso,3268227
+city,Sulawesi Tengah,Kota Palu,3619467
+city,Sulawesi Selatan,Kabupaten Luwu Timur,3961166
+city,Sulawesi Selatan,Kabupaten Pangkajene dan Kepulauan,4032248
+city,Sulawesi Selatan,Kota Makassar,4148179
+city,Sulawesi Tenggara,Kabupaten Kolaka,3688130
+city,Sulawesi Tenggara,Kabupaten Konawe Utara,3510506
+city,Sulawesi Tenggara,Kota Kendari,3516070
+city,Sulawesi Barat,Kabupaten Mamuju,3363847
+city,Sulawesi Barat,Kabupaten Pasangkayu,3564798
+city,Sulawesi Barat,Kabupaten Polewali Mandar,3327886
+city,Maluku,Kota Ambon,3381225
+city,Maluku Utara,Kota Ternate,3599562
+city,Papua Tengah,Kabupaten Mimika,5005678
+province,Sumatera Utara,Sumatera Utara,3228971
+province,Kalimantan Utara,Kalimantan Utara,3775243
+province,Papua Pegunungan,Papua Pegunungan,4508714
+province,Papua Selatan,Papua Selatan,4508100
+province,Papua Tengah,Papua Tengah,4285848
+province,Papua Barat Daya,Papua Barat Daya,3766000
+province,Maluku Utara,Maluku Utara,3510240
+city,Sumatera Utara,Kabupaten Mandailing Natal,3355900
+city,Sumatera Selatan,Kabupaten Ogan Komering Ulu Timur,3993676
+city,Jawa Barat,Kabupaten Bandung Barat,3984711
+city,Jawa Barat,Kabupaten Cianjur,3316191
+city,Jawa Barat,Kabupaten Sukabumi,3831926
+city,Jawa Barat,Kota Banjar,2361241
+city,Jawa Barat,Kota Bekasi,5999443
+city,Nusa Tenggara Barat,Kota Bima,2831116
+city,Kalimantan Timur,Kabupaten Penajam Paser Utara,4181131

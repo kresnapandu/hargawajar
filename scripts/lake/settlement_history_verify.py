@@ -5,8 +5,9 @@ Prints, for a fast-growing point (BSD City / Serpong) and a stable old-city poin
     cell value, and sums within 500 m and 2 km, plus CAGR over the last 5/10/20 years
   * WorldPop population per year (1 km cell)
   * WSF-Evolution built share by year within 500 m / 2 km
-Run: C:\\dev\\hargawajar\\.venv\\Scripts\\python.exe scripts\\lake\\settlement_history_verify.py
+Run: python scripts\\lake\\settlement_history_verify.py
 """
+from pathlib import Path
 import glob
 import math
 import os
@@ -16,7 +17,7 @@ import numpy as np
 import rasterio
 from rasterio.windows import Window
 
-LAKE = r"C:\dev\hargawajar\data\lake\settlement_history"
+LAKE = str(Path(__file__).resolve().parents[2] / "data/lake/settlement_history")
 POINTS = [("Serpong/BSD", -6.30, 106.65), ("Menteng", -6.195, 106.83)]
 EPOCHS = [1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030]
 

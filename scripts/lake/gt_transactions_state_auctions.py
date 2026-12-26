@@ -14,9 +14,9 @@ metadata and certificate numbers are dropped BEFORE anything is written to disk.
 seller class (bank / government / court / other) is kept.
 
 Usage:
-  python gt_transactions_lelang.py            # all stages
-  python gt_transactions_lelang.py --stage build
-  python gt_transactions_lelang.py --max-pages 1 --max-details 5   # smoke test
+  python gt_transactions_state_auctions.py            # all stages
+  python gt_transactions_state_auctions.py --stage build
+  python gt_transactions_state_auctions.py --max-pages 1 --max-details 5   # smoke test
 Each calendar day the list stage writes a NEW snapshot under raw/list/<YYYYMMDD>/ (older snapshots
 are kept), so re-running on later days accumulates lots. The catalogue only shows live lots, but
 penawaran-tertinggi still answers for closed lots, so the bids stage run AFTER a lot's end date
@@ -37,7 +37,7 @@ import requests
 
 API = "https://api.lelang.go.id/api/v1/landing-page"
 UA = "hargawajar-research/0.1"
-OUT = Path(r"C:\dev\hargawajar\data\lake\gt_transactions\lelang_go_id")
+OUT = Path(__file__).resolve().parents[2] / "data/lake/gt_transactions/lelang_go_id"
 CATEGORIES = ["Tanah", "Rumah", "Ruko", "Apartemen", "Toko", "Gudang", "Hotel dan Villa", "Pabrik"]
 DELAY = 1.2
 PAGE_SIZE = 100
@@ -221,10 +221,10 @@ def parse_addr(a: str) -> dict:
         m = re.search(pat + r"\s*[.:\s]\s*([^,;.|]+?)(?=\s+(?:kec|kab|kota|prov)|[,;.|]|$)", a, re.I)
         return m.group(2).strip() if m else ""
     return {
-        "kelurahan": grab(r"\b(kelurahan|kel|desa|ds|kampung|nagari|gampong)"),
-        "kecamatan": grab(r"\b(kecamatan|kec|distrik)"),
-        "kabkota": grab(r"\b(kabupaten|kab|kota administrasi|kota adm|kota)"),
-        "provinsi": grab(r"\b(provinsi|prov|propinsi)"),
+        "village": grab(r"\b(kelurahan|kel|desa|ds|kampung|nagari|gampong)"),
+        "district": grab(r"\b(kecamatan|kec|distrik)"),
+        "city": grab(r"\b(kabupaten|kab|kota administrasi|kota adm|kota)"),
+        "province": grab(r"\b(provinsi|prov|propinsi)"),
     }
 
 
@@ -236,7 +236,7 @@ def stage_build() -> None:
                 bids[k] = v
     cols = ["lot_id", "kode_lot", "category", "title", "nilai_limit_idr", "uang_jaminan_idr", "land_area_m2_total",
             "building_area_m2_title", "limit_per_m2_land", "n_items", "item_types", "ownership_docs", "address",
-            "kelurahan", "kecamatan", "kabkota", "provinsi", "lokasi", "kpknl", "auction_start", "auction_end",
+            "village", "district", "city", "province", "lokasi", "kpknl", "auction_start", "auction_end",
             "deposit_deadline", "status", "bid_method", "seller_class", "latest_bid_idr", "views", "fetched"]
     n = 0
     tmp = OUT / "lots.csv.part"

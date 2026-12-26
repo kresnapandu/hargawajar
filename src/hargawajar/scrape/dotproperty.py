@@ -6,7 +6,7 @@ Findings (Dec 2026):
 - Ad pages contain JSON-LD Product (price), GeoCoordinates microdata (lat/lon per ad),
   a category > province > city > area breadcrumb, and a feature list (rooms, land/building area, floors).
 - The /shophouse-for-* categories hold all commercial properties (breadcrumb "commercial-property-for-*");
-  ads there are only accepted as ruko (shophouse) when the title mentions ruko/rukan/shophouse.
+  ads there are only accepted as shophouses when the title mentions one (ruko/rukan/shophouse).
 - Certificate, electricity and furnishing are not structured (only in the description text).
 Advertiser/agent names are not collected.
 """
@@ -31,22 +31,22 @@ MAX_PAGES = 60          # per category
 
 # category -> (listing_type, property_type)
 CATEGORIES = {
-    "houses-for-sale": ("jual", "rumah"),
-    "townhouses-for-sale": ("jual", "rumah"),
-    "land-for-sale": ("jual", "tanah"),
-    "shophouse-for-sale": ("jual", "ruko"),
-    "condos-for-sale": ("jual", "apartemen"),
-    "houses-for-rent": ("sewa", "rumah"),
-    "townhouses-for-rent": ("sewa", "rumah"),
-    "land-for-rent": ("sewa", "tanah"),
-    "shophouse-for-rent": ("sewa", "ruko"),
-    "condos-for-rent": ("sewa", "apartemen"),
-    "apartments-for-rent": ("sewa", "apartemen"),
+    "houses-for-sale": ("sale", "house"),
+    "townhouses-for-sale": ("sale", "house"),
+    "land-for-sale": ("sale", "land"),
+    "shophouse-for-sale": ("sale", "shophouse"),
+    "condos-for-sale": ("sale", "apartment"),
+    "houses-for-rent": ("rent", "house"),
+    "townhouses-for-rent": ("rent", "house"),
+    "land-for-rent": ("rent", "land"),
+    "shophouse-for-rent": ("rent", "shophouse"),
+    "condos-for-rent": ("rent", "apartment"),
+    "apartments-for-rent": ("rent", "apartment"),
 }
-_COMMERCIAL = {"commercial-property-for-sale": "jual", "commercial-property-for-rent": "sewa"}
+_COMMERCIAL = {"commercial-property-for-sale": "sale", "commercial-property-for-rent": "rent"}
 _RUKO_TITLE = re.compile(r"\bruko\b|\brukan\b|shop\s*house", re.I)
-_SLUG = {"rumah": "rumah", "townhouse": "rumah", "tanah": "tanah", "komersial": "ruko", "ruko": "ruko",
-         "apartemen": "apartemen", "kondominium": "apartemen", "kondo": "apartemen"}
+_SLUG = {"rumah": "house", "townhouse": "house", "tanah": "land", "komersial": "shophouse", "ruko": "shophouse",
+         "apartemen": "apartment", "kondominium": "apartment", "kondo": "apartment"}
 _AD = re.compile(r"^https://www\.dotproperty\.id/ads/([a-z]+)(?:-[a-z]+)*?-(dijual|disewa)-(?!atau-)[^/?#]*$")
 _AD_HREF = re.compile(r'href="(https://www\.dotproperty\.id/ads/[^"#?]+)"')
 _TOTAL = re.compile(r"([\d.,]+)\s+listing of", re.I)
@@ -69,7 +69,7 @@ def classify_url(url: str) -> tuple[str, str] | None:
     m = _AD.match(url)
     if not m or m.group(1) not in _SLUG:
         return None
-    return ("jual" if m.group(2) == "dijual" else "sewa", _SLUG[m.group(1)])
+    return ("sale" if m.group(2) == "dijual" else "rent", _SLUG[m.group(1)])
 
 
 def seed_index_urls() -> list[IndexPage]:
@@ -110,9 +110,9 @@ def parse(url: str, html: str) -> dict | None:
     h1 = _H1.search(html)
     if not kind and crumbs and crumbs[0][0] in _COMMERCIAL:
         # This portal's "shophouse" category is really all commercial property (boarding houses, warehouses, offices...):
-        # only accepted as ruko when the ad title mentions it.
+        # only accepted as a shophouse when the ad title mentions it.
         if h1 and _RUKO_TITLE.search(h1.group(1)):
-            kind = (_COMMERCIAL[crumbs[0][0]], "ruko")
+            kind = (_COMMERCIAL[crumbs[0][0]], "shophouse")
     if not kind:
         return None
     listing_type, ptype = kind
@@ -122,7 +122,7 @@ def parse(url: str, html: str) -> dict | None:
     offer = product.get("offers") or {}
     price = num(offer.get("price")) or num((offer.get("priceSpecification") or {}).get("price"))
     period = None
-    if listing_type == "sewa":
+    if listing_type == "rent":
         m = _PRICE_TITLE.search(html)
         period = period_from_text(re.sub(r"<[^>]+>", " ", m.group(1)).split("/")[-1]) if m and "/" in m.group(1) else None
         price = per_year(price, period)
@@ -148,13 +148,13 @@ def parse(url: str, html: str) -> dict | None:
         "building_area": feats.get("area yang digunakan"),
         "bedrooms": feats.get("kamar tidur"),
         "bathrooms": feats.get("kamar mandi"),
-        "floors": None if ptype == "apartemen" else feats.get("lantai"),
+        "floors": None if ptype == "apartment" else feats.get("lantai"),
         "certificate": None,
         "furnishing": None,
         "electricity": None,
         "province": province,
         "city": city,
-        "district": area,          # the portal's "area": may be a district (kecamatan) or subdistrict (kelurahan)
+        "district": area,          # the portal's "area": may be a district or a village
         "subdistrict": None,
         "lat": lat,
         "lon": lon,
@@ -166,7 +166,7 @@ def parse(url: str, html: str) -> dict | None:
         "description": clean_text(_html.unescape(desc.group(1))) if desc else None,
         "scraped_at": now_iso(),
         "extra": {k: v for k, v in {
-            "floor_level": feats.get("lantai") if ptype == "apartemen" else None,
+            "floor_level": feats.get("lantai") if ptype == "apartment" else None,
             "category": crumbs[0][0],
         }.items() if v is not None},
     }

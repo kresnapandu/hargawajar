@@ -1,6 +1,6 @@
 r"""Overture Maps 'buildings' theme -> data/lake/overture/buildings/<type>/ (Indonesia bbox, GeoParquet zstd).
 
-Run: C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\overture_buildings.py [--release X|latest] [type ...]
+Run: python scripts/lake/overture_buildings.py [--release X|latest] [type ...]
 Default types: building
 Other types available in this theme: building_part
 Resumable (finished per-file outputs are skipped). See overture_common.py.

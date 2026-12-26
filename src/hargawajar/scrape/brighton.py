@@ -25,25 +25,25 @@ HOST = "www.brighton.co.id"
 CRAWL_DELAY = 3.0
 SITEMAP_INDEX = "https://www.brighton.co.id/sitemap.xml"
 _DETAIL = re.compile(r"^https://www\.brighton\.co\.id/cari-properti/view/([^/?#]+)$")
-_TYPE = {"rumah": "rumah", "ruko": "ruko", "tanah": "tanah", "apartment": "apartemen", "apartemen": "apartemen"}
+_TYPE = {"rumah": "house", "ruko": "shophouse", "tanah": "land", "apartment": "apartment", "apartemen": "apartment"}
 _RENT_WORD = re.compile(r"(?:^|-)(?:di)?sewa(?:kan)?(?:-|$)|(?:^|-)(?:for-)?rent(?:-|$)|(?:^|-)dikontrakkan(?:-|$)", re.I)
 _SALE_WORD = re.compile(r"(?:^|-)(?:di)?jual(?:-|$)|(?:^|-)for-sale(?:-|$)", re.I)
 _SLUG_TYPE = (
-    ("ruko", re.compile(r"(?:^|-)ruko(?:-|$)|shophouse", re.I)),
-    ("tanah", re.compile(r"(?:^|-)(?:tanah|kavling|kapling|lahan)(?:-|$)", re.I)),
-    ("apartemen", re.compile(r"(?:^|-)(?:apartemen|apartment|apart|apt)(?:-|$)", re.I)),
-    ("rumah", re.compile(r"(?:^|-)(?:rumah|house|hunian)(?:-|$)", re.I)),
+    ("shophouse", re.compile(r"(?:^|-)ruko(?:-|$)|shophouse", re.I)),
+    ("land", re.compile(r"(?:^|-)(?:tanah|kavling|kapling|lahan)(?:-|$)", re.I)),
+    ("apartment", re.compile(r"(?:^|-)(?:apartemen|apartment|apart|apt)(?:-|$)", re.I)),
+    ("house", re.compile(r"(?:^|-)(?:rumah|house|hunian)(?:-|$)", re.I)),
 )
 _RENT_DESC = re.compile(r"(?:/|per)\s*(tahun|thn|th|bulan|bln)\b", re.I)
 
 
 def guess_from_slug(slug: str) -> tuple[str, str]:
-    """Guess (listing_type, property_type) from the title slug; default ('jual', 'rumah')."""
-    lt = "sewa" if _RENT_WORD.search(slug) and not _SALE_WORD.search(slug) else "jual"
+    """Guess (listing_type, property_type) from the title slug; default ('sale', 'house')."""
+    lt = "rent" if _RENT_WORD.search(slug) and not _SALE_WORD.search(slug) else "sale"
     for name, rx in _SLUG_TYPE:
         if rx.search(slug):
             return lt, name
-    return lt, "rumah"
+    return lt, "house"
 
 
 def classify_url(url: str) -> tuple[str, str] | None:
@@ -86,13 +86,13 @@ def parse(url: str, html: str) -> dict | None:
     if not ptype:
         return None
     func = str(offer.get("businessFunction") or "")
-    listing_type = "sewa" if func.endswith("LeaseOut") else "jual" if func.endswith("Sell") else None
+    listing_type = "rent" if func.endswith("LeaseOut") else "sale" if func.endswith("Sell") else None
     if not listing_type:
         return None
     price = num(offer.get("price"))
     description = listing.get("description")
     period, extra = None, {}
-    if listing_type == "sewa":
+    if listing_type == "rent":
         m = _RENT_DESC.search(description or "")
         period = period_from_text(m.group(1)) if m else None
         if not period:

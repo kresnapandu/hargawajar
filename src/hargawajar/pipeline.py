@@ -13,11 +13,11 @@ from .geo.growth import growth_features
 from .attributes import defaults_for_rows, merge_extracted
 from .rules import load as load_extracted  # keyword rules; Claude results override if present
 from .geo.history import history_features
-from .geo.kelurahan import refine as refine_to_kelurahan
+from .geo.villages import refine as refine_to_village
 from .geo.socio import socio_features
 from .geo.worldpop import density
 from .geo.znt import ZNT_YEAR, get_znt, znt_features
-from .reference import umr
+from .reference import minimum_wage
 from .sources import fill_city_centers, load_extra
 
 LOC_CACHE = CACHE / "location_features.parquet"  # delete when a location feature definition changes
@@ -35,10 +35,10 @@ def location_features(lat: float, lon: float) -> dict[str, float]:
 
 
 def context_features(lat, lon, province, city, city_lat, city_lon) -> dict[str, float]:
-    wage, _ = umr(province, city)
+    wage, _ = minimum_wage(province, city)
     dist = (float(haversine_km(lat, lon, np.array([city_lat]), np.array([city_lon]))[0])
             if city_lat is not None and not pd.isna(city_lat) else float("nan"))
-    return {"umr": wage, "dist_city_center_km": dist}
+    return {"min_wage": wage, "dist_city_center_km": dist}
 
 
 ZNT_ROW_AREA = 200.0  # m2; reference area of ZNT training rows (zone values are per m2)
@@ -57,10 +57,10 @@ def znt_training_rows(listings: pd.DataFrame) -> pd.DataFrame:
             "JAKARTA BARAT": "Kota Jakarta Barat", "JAKARTA TIMUR": "Kota Jakarta Timur",
             "JAKARTA UTARA": "Kota Jakarta Utara"}
     rows = pd.DataFrame({
-        "source": "znt", "listing_type": "jual", "property_type": "tanah",
+        "source": "znt", "listing_type": "sale", "property_type": "land",
         "price": z.mean * ZNT_ROW_AREA, "ppm2": z.mean, "area": ZNT_ROW_AREA,
         "land_area": ZNT_ROW_AREA, "lat": z.lat, "lon": z.lon, "province": "DKI Jakarta",
-        "city": [city.get(k.upper().strip()) for k in z.kota],
+        "city": [city.get(k.upper().strip()) for k in z.city],
         "geo_precision": "zone", "posted_at": f"{ZNT_YEAR}-06-30T00:00:00Z",
     })
     centers = listings.dropna(subset=["city_lat"]).groupby("city")[["city_lat", "city_lon"]].first()
@@ -127,8 +127,8 @@ def build_features(log=print) -> pd.DataFrame:
     n = len(df)
     df = _drop_cross_portal(df)
     log(f"cross-portal duplicates dropped: {n - len(df)}")
-    df, moved = refine_to_kelurahan(df)
-    log(f"listings moved to their kelurahan point: {moved} of {len(df)}")
+    df, moved = refine_to_village(df)
+    log(f"listings moved to their village point: {moved} of {len(df)}")
     df = fill_city_centers(df)
     znt = znt_training_rows(df)
     log(f"Jakarta ZNT training rows: {len(znt)}")

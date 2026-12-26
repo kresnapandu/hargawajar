@@ -1,4 +1,5 @@
 """Shared helpers for the socioeconomic lake scripts (resumable downloads, bbox)."""
+from pathlib import Path
 import os
 import sys
 import time
@@ -6,7 +7,7 @@ import time
 import requests
 
 UA = "hargawajar-research/0.1"
-LAKE = r"C:\dev\hargawajar\data\lake\socioeconomic"
+LAKE = str(Path(__file__).resolve().parents[2] / "data/lake/socioeconomic")
 # Indonesia bbox (lon_min, lat_min, lon_max, lat_max)
 BBOX = (94.5, -11.5, 141.5, 6.5)
 

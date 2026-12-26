@@ -16,7 +16,7 @@ K_NEIGHBORS = 15
 NB_FEATURES = ["nb_logppm2", "nb_dist_km", "nb_n5km"]
 NUMERIC = (
     ["land_area", "building_area", "bedrooms", "bathrooms", "floors", "electricity",
-     "lat", "lon", "posted_year", "pop_density", "pop_density_area", "umr", "dist_city_center_km"]
+     "lat", "lon", "posted_year", "pop_density", "pop_density_area", "min_wage", "dist_city_center_km"]
     + list(GEO_FEATURES) + ["znt_point", "znt_area_med"] + list(GROWTH_FEATURES) + list(HISTORY_FEATURES) + list(SOCIO_FEATURES) + X_NUMERIC + NB_FEATURES
 )
 CATEGORICAL = ["property_type", "certificate", "furnishing", "province", "source_kind"] + X_CATEGORICAL

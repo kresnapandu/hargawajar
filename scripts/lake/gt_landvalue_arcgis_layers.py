@@ -7,13 +7,13 @@ Output: data/lake/gt_landvalue/<dataset>/<name>.geojson (+ <name>.layer.json met
 Query-only (never uses edit endpoints). UA hargawajar-research/0.1, >=1 s between requests.
 Stops on HTTP 403/429 or ArcGIS error 499 (token required).
 
-Run:  C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\gt_landvalue_arcgis_layers.py [name ...]
+Run:  python scripts/lake/gt_landvalue_arcgis_layers.py [name ...]
 """
 import json, sys, time
 from pathlib import Path
 import requests
 
-ROOT = Path(r"C:\dev\hargawajar\data\lake\gt_landvalue")
+ROOT = Path(__file__).resolve().parents[2] / "data/lake/gt_landvalue"
 DPM = "https://gis-dpmptsp.jakarta.go.id/arcgis/rest/services/Hosted"
 # (dataset folder, file name, layer url)
 LAYERS = [

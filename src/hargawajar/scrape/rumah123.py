@@ -4,7 +4,7 @@ Findings (Dec 2026):
 - robots.txt allows /properti/... and SRPs /jual|sewa/<city>/<type>/?page=N; /api and URLs with
   filter parameters (price-unit-type, sort, etc.) are disallowed -> the query is always stripped from detail URLs.
 - The advertised `sitemap-ldp-jual/sewa` sitemaps contain only apartments (the numbered files repeat
-  the same content), so house/ruko/land discovery uses per-city SRPs from `sitemap-srp-*`.
+  the same content), so house/shophouse/land discovery uses per-city SRPs from `sitemap-srp-*`.
 - `locationPin` is sometimes the listing's real point, sometimes exactly the portal's district/city centroid;
   `geo_precision` is downgraded to 'district'/'city' when it equals that centroid.
 Only property attributes are stored; the `agent` block is never read.
@@ -30,17 +30,17 @@ SRP_PAGE_SIZE = 20
 MAX_SRP_PAGES = 8          # per city per type; enough for a sample, polite to the site
 
 _CODE = {
-    "hos": ("jual", "rumah"), "hor": ("sewa", "rumah"),
-    "aps": ("jual", "apartemen"), "apr": ("sewa", "apartemen"),
-    "shs": ("jual", "ruko"), "shr": ("sewa", "ruko"),
-    "las": ("jual", "tanah"), "lar": ("sewa", "tanah"),
+    "hos": ("sale", "house"), "hor": ("rent", "house"),
+    "aps": ("sale", "apartment"), "apr": ("rent", "apartment"),
+    "shs": ("sale", "shophouse"), "shr": ("rent", "shophouse"),
+    "las": ("sale", "land"), "lar": ("rent", "land"),
 }
 _DETAIL = re.compile(r"^https://www\.rumah123\.com/properti/(?:[^/?#]+/)*?[^/?#]*?([a-z]{3})(\d+)/?$")
 _HREF = re.compile(r'href="(/properti/[^"]+)"')
 _PAGE_LINK = re.compile(r"\?page=(\d+)")
 _TOTAL = re.compile(r"([\d.]{1,12})\s+properti\b", re.I)
 _SRP_CITY = re.compile(r"^https://www\.rumah123\.com/(jual|sewa)/([a-z0-9-]+)/(rumah|apartemen|ruko|tanah)/$")
-_TYPE = {"rumah": "rumah", "apartemen": "apartemen", "ruko": "ruko", "tanah": "tanah"}
+_TYPE = {"rumah": "house", "apartemen": "apartment", "ruko": "shophouse", "tanah": "land"}
 _RENT_TYPE = {0: "daily", 1: "weekly", 2: "monthly", 3: "yearly"}
 _MARK = '"pageType":"LDP","property":'
 
@@ -53,10 +53,10 @@ def classify_url(url: str) -> tuple[str, str] | None:
 
 def seed_index_urls() -> list[IndexPage]:
     pages = []
-    for lt in ("jual", "sewa"):
-        for pt in _TYPE:
-            pages.append(IndexPage(f"{BASE}/{lt}/{pt}/", lt, pt))                     # national SRP
-            pages.append(IndexPage(f"{BASE}/sitemap-v3/sitemap-srp-{lt}/sitemap-srp-{lt}-{pt}.xml", lt, pt))
+    for lt, lt_slug in (("sale", "jual"), ("rent", "sewa")):
+        for pt_slug, pt in _TYPE.items():
+            pages.append(IndexPage(f"{BASE}/{lt_slug}/{pt_slug}/", lt, pt))                     # national SRP
+            pages.append(IndexPage(f"{BASE}/sitemap-v3/sitemap-srp-{lt_slug}/sitemap-srp-{lt_slug}-{pt_slug}.xml", lt, pt))
     return pages
 
 
@@ -66,7 +66,7 @@ def parse_index(page: IndexPage, content: bytes) -> IndexResult:
         for loc, _ in sitemap_entries(content):
             m = _SRP_CITY.match(loc)
             if m:                                   # city-level SRPs only
-                res.more.append(IndexPage(loc, m.group(1), m.group(3)))
+                res.more.append(IndexPage(loc, "sale" if m.group(1) == "jual" else "rent", _TYPE[m.group(3)]))
         return res
     html = content.decode("utf-8", "ignore")
     seen = set()
@@ -142,7 +142,7 @@ def _from_jsonld(url: str, html: str, kind: tuple[str, str]) -> dict | None:
         ent = node.get("mainEntity") or {}
         offer = ent.get("offers") or {}
         price = num(offer.get("price"))
-        if not price or kind[0] != "jual":          # JSON-LD has no rent period
+        if not price or kind[0] != "sale":          # JSON-LD has no rent period
             return None
         addr = ent.get("address") or {}
         locality = [p.strip() for p in (addr.get("addressLocality") or "").split(",")]
@@ -175,7 +175,7 @@ def parse(url: str, html: str) -> dict | None:
     ptype = _TYPE.get((_fmt(p.get("propertyType")) or "").lower(), None) or kind[1]
     if ptype not in _TYPE.values():
         return None
-    listing_type = "sewa" if str((p.get("priceType") or {}).get("value")) == "1" else kind[0]
+    listing_type = "rent" if str((p.get("priceType") or {}).get("value")) == "1" else kind[0]
 
     loc = p.get("location") or {}
     prov, city, dist = (loc.get(k) or {} for k in ("province", "city", "district"))
@@ -205,7 +205,7 @@ def parse(url: str, html: str) -> dict | None:
     if re.search(r"/\s*m", display) and "total" not in display.lower():
         extra["price_unit"] = "per_m2"              # display only; `offer` is still the total price
     period = None
-    if listing_type == "sewa":
+    if listing_type == "rent":
         rents = p.get("rentPrices") or []
         rent_display = ((rents[0].get("price") or {}).get("display") if rents else None) or display
         period = period_from_text(rent_display.split("/")[-1] if "/" in rent_display else None)
@@ -226,7 +226,7 @@ def parse(url: str, html: str) -> dict | None:
         "building_width": num(_fmt(a.get("buildingWidth"))),
         "building_length": num(_fmt(a.get("buildingLength"))),
         "facing": _fmt(a.get("facing")) or _fmt(a.get("buildingOrientation")),
-        "is_hook": _yes(a.get("isHook")),
+        "is_corner_lot": _yes(a.get("isHook")),
         "carports": num(_val(a.get("carports"))),
         "garages": num(_val(a.get("garages"))),
         "condition": _fmt(a.get("conditions")),
@@ -236,7 +236,7 @@ def parse(url: str, html: str) -> dict | None:
         "address": clean_text(p.get("fullAddress"), 300),
         "district_lat": d_lat, "district_lon": d_lon,
         "hide_marker": int(bool(pin.get("hideMarker"))) if pin else None,
-        "floor_level": floors if ptype == "apartemen" else None,
+        "floor_level": floors if ptype == "apartment" else None,
     }.items() if v not in (None, "")})
 
     return {
@@ -251,7 +251,7 @@ def parse(url: str, html: str) -> dict | None:
         "building_area": num(_val(a.get("buildingSize"))),
         "bedrooms": num(_val(a.get("bedrooms"))),
         "bathrooms": num(_val(a.get("bathrooms"))),
-        "floors": None if ptype == "apartemen" else floors,     # apartments: this number is the unit's floor level
+        "floors": None if ptype == "apartment" else floors,     # apartments: this number is the unit's floor level
         "certificate": _fmt(a.get("certification")),
         "furnishing": _fmt(a.get("furnishing")),
         "electricity": num(_val(a.get("electricity"))),

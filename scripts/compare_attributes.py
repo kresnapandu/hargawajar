@@ -31,6 +31,6 @@ def run(name, df):
 
 base = data.copy()
 base[X_NUMERIC] = np.nan
-base[X_CATEGORICAL] = "tidak_disebut"
+base[X_CATEGORICAL] = "not_stated"
 run("WITHOUT description attributes", base)
 run("WITH description attributes", data)

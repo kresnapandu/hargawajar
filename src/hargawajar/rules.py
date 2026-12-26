@@ -20,7 +20,7 @@ def _rx(pattern: str) -> re.Pattern:
     return re.compile(pattern, re.IGNORECASE)
 
 
-def _first(rules: list[tuple[str, re.Pattern]], text: str, default: str = "tidak_disebut") -> str:
+def _first(rules: list[tuple[str, re.Pattern]], text: str, default: str = "not_stated") -> str:
     for label, pat in rules:
         if pat.search(text):
             return label
@@ -39,33 +39,33 @@ def _number(pat: re.Pattern, text: str, lo: float, hi: float) -> float | None:
 
 
 ROAD = [
-    ("jalan_raya", _rx(r"pinggir jalan|tepi jalan|jalan raya|jl\.? ?raya|jalan utama|main road|jalan protokol")),
-    ("2_mobil", _rx(r"(2|dua) ?mobil|papasan|jalan lebar|\brow ?\d|lebar jalan ?[5-9]|lebar jalan ?1\d")),
-    ("1_mobil", _rx(r"(1|satu) ?mobil")),
-    ("gang_motor", _rx(r"\bgang\b|\bgg\.? |(1|satu) ?motor|motor saja|akses motor")),
+    ("main_road", _rx(r"pinggir jalan|tepi jalan|jalan raya|jl\.? ?raya|jalan utama|main road|jalan protokol")),
+    ("2_cars", _rx(r"(2|dua) ?mobil|papasan|jalan lebar|\brow ?\d|lebar jalan ?[5-9]|lebar jalan ?1\d")),
+    ("1_car", _rx(r"(1|satu) ?mobil")),
+    ("alley_motorbike", _rx(r"\bgang\b|\bgg\.? |(1|satu) ?motor|motor saja|akses motor")),
 ]
 CONDITION = [
-    ("hitung_tanah", _rx(r"hitung tanah|dihitung tanah|bangunan tua|rumah tua|harga tanah saja")),
-    ("perlu_renovasi", _rx(r"(perlu|butuh) (renovasi|perbaikan|renov)|kondisi rusak|rumah rusak")),
-    ("baru", _rx(r"brand ?new|baru gres|\bgress?\b|rumah baru|bangunan baru|baru jadi|baru selesai dibangun")),
-    ("renovasi", _rx(r"(baru |habis |sudah )?direnovasi|baru renov|full renov|renovasi total")),
-    ("siap_huni", _rx(r"siap huni|terawat|move in ready")),
+    ("land_value_only", _rx(r"hitung tanah|dihitung tanah|bangunan tua|rumah tua|harga tanah saja")),
+    ("needs_renovation", _rx(r"(perlu|butuh) (renovasi|perbaikan|renov)|kondisi rusak|rumah rusak")),
+    ("new", _rx(r"brand ?new|baru gres|\bgress?\b|rumah baru|bangunan baru|baru jadi|baru selesai dibangun")),
+    ("renovated", _rx(r"(baru |habis |sudah )?direnovasi|baru renov|full renov|renovasi total")),
+    ("move_in_ready", _rx(r"siap huni|terawat|move in ready")),
 ]
 USAGE = [
-    ("gudang_industri", _rx(r"gudang|pabrik|kawasan industri|\bworkshop\b")),
-    ("kos_kontrakan", _rx(r"\bkos\b|\bkost\b|kos-kosan|kontrakan|rumah kos|kamar kos")),
-    ("usaha", _rx(r"cocok (untuk )?usaha|untuk usaha|cocok kantor|cocok bisnis|komersial|tempat usaha")),
+    ("warehouse_industrial", _rx(r"gudang|pabrik|kawasan industri|\bworkshop\b")),
+    ("boarding_rental", _rx(r"\bkos\b|\bkost\b|kos-kosan|kontrakan|rumah kos|kamar kos")),
+    ("business", _rx(r"cocok (untuk )?usaha|untuk usaha|cocok kantor|cocok bisnis|komersial|tempat usaha")),
 ]
 CERT = [
-    ("shm", _rx(r"\bshm\b|hak milik")), ("hgb", _rx(r"\bhgb\b|hak guna bangunan")),
-    ("strata", _rx(r"strata|\bshmsrs\b|sertifikat (hak )?milik satuan")), ("ajb", _rx(r"\bajb\b")),
-    ("girik", _rx(r"girik|letter c")), ("ppjb", _rx(r"\bppjb\b")),
+    ("freehold", _rx(r"\bshm\b|hak milik")), ("right_to_build", _rx(r"\bhgb\b|hak guna bangunan")),
+    ("strata", _rx(r"strata|\bshmsrs\b|sertifikat (hak )?milik satuan")), ("sale_deed", _rx(r"\bajb\b")),
+    ("customary", _rx(r"girik|letter c")), ("presale_agreement", _rx(r"\bppjb\b")),
 ]
 FURNISH = [
     ("semi", _rx(r"semi ?furnish")), ("full", _rx(r"full ?furnish|fully ?furnish|\bfurnished\b")),
-    ("kosong", _rx(r"unfurnish|non ?furnish|kosongan")),
+    ("unfurnished", _rx(r"unfurnish|non ?furnish|kosongan")),
 ]
-HOOK = _rx(r"\bhook\b|\bhoek\b|\bpojok\b|\bsudut\b")
+CORNER = _rx(r"\bhook\b|\bhoek\b|\bpojok\b|\bsudut\b")
 DISTRESS = _rx(r"butuh uang|\bbu\b|jual cepat|dijual cepat|turun harga|harga miring|"
                r"di ?bawah (harga )?(pasar|njop)|cepat laku|harus laku|murah banget")
 CLUSTER = _rx(r"cluster|one ?gate|security 24|keamanan 24|satpam 24|perumahan elit")
@@ -76,9 +76,9 @@ ROAD_WIDTH = _rx(r"(?:lebar jalan|\brow|jalan depan)\s*[:±]?\s*" + NUM + r"\s*m
 FRONTAGE = _rx(r"lebar (?:muka|depan)\s*[:±]?\s*" + NUM)
 DIMENSION = _rx(NUM + r"\s*[x×]\s*" + NUM + r"\s*m")
 YEAR = _rx(r"(?:dibangun|bangun|tahun bangun|thn bangun|built)\s*(?:tahun|thn|th\.?|in)?\s*(19[5-9]\d|20[0-2]\d)")
-LT = _rx(r"\blt\s*[:=]?\s*" + NUM)
-LB = _rx(r"\blb\s*[:=]?\s*" + NUM)
-KT = _rx(NUM + r"\s*(?:kt\b|kamar tidur|bedroom|br\b)")
+LAND_AREA = _rx(r"\blt\s*[:=]?\s*" + NUM)
+BUILDING_AREA = _rx(r"\blb\s*[:=]?\s*" + NUM)
+BEDROOMS = _rx(NUM + r"\s*(?:kt\b|kamar tidur|bedroom|br\b)")
 FLOORS = _rx(NUM + r"\s*(?:lantai|lt\.? ?(?=\s|$)|floors?\b)")
 
 
@@ -87,16 +87,16 @@ def extract(title: str | None, description: str | None, property_type: str | Non
     frontage = _number(FRONTAGE, t, 2, 100)
     if frontage is None:
         frontage = _number(DIMENSION, t, 2, 100)
-    pool = bool(POOL_PRIVATE.search(t)) or (property_type == "rumah" and bool(POOL_ANY.search(t)))
+    pool = bool(POOL_PRIVATE.search(t)) or (property_type == "house" and bool(POOL_ANY.search(t)))
     year = YEAR.search(t)
     return {
         "road_access": _first(ROAD, t), "condition": _first(CONDITION, t),
         "usage": _first(USAGE, t), "certificate": _first(CERT, t), "furnishing": _first(FURNISH, t),
         "road_width_m": _number(ROAD_WIDTH, t, 1, 60), "frontage_m": frontage,
-        "land_area_m2": _number(LT, t, 10, 1_000_000), "building_area_m2": _number(LB, t, 10, 1_000_000),
+        "land_area_m2": _number(LAND_AREA, t, 10, 1_000_000), "building_area_m2": _number(BUILDING_AREA, t, 10, 1_000_000),
         "year_built": int(year.group(1)) if year else None,
-        "bedrooms": _number(KT, t, 1, 30), "floors": _number(FLOORS, t, 1, 60),
-        "hook": bool(HOOK.search(t)), "distressed": bool(DISTRESS.search(t)),
+        "bedrooms": _number(BEDROOMS, t, 1, 30), "floors": _number(FLOORS, t, 1, 60),
+        "corner_lot": bool(CORNER.search(t)), "distressed": bool(DISTRESS.search(t)),
         "in_cluster": bool(CLUSTER.search(t)), "pool": pool, "leasehold": bool(LEASE.search(t)),
     }
 

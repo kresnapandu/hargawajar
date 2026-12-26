@@ -1,174 +1,225 @@
-# hargawajar
+# hargawajar: fair property prices in Indonesia
 
-*Harga wajar* is Indonesian for "fair price". This project estimates fair price ranges for property
-in Indonesia (houses, land, shophouses and apartments; for sale and for rent) from public listings
-and location features. A map web app shows the range, the price drivers and comparable listings.
+*Harga wajar* means "fair price" in Indonesian. Pick a point on the map, enter the size of the
+property, and the app gives a low, middle and high price for a **house, apartment, shophouse or plot
+of land, for sale or for rent**, anywhere in Indonesia. It also shows what pushed the price up or down
+and which nearby listings it was compared with.
 
-> Estimates are based on **asking prices, not transaction prices**, and are not a formal appraisal.
+![The web app with an estimate for a house in Bintaro](docs/app.jpg)
 
-## Pipeline
+<sub>Map © OpenStreetMap contributors</sub>
 
-| Step | Command | Result |
+> **Read this first.** The model learns from *asking* prices in public ads, not from completed sales,
+> because Indonesia has no open sales data. Treat the result as a reference point, not a formal
+> appraisal or investment advice.
+
+**At a glance**
+
+| | |
+|---|---|
+| Training data | 42,033 cleaned listings from five portals |
+| Typical error (median) | 25.0% for sale, 23.5% for rent |
+| Best and worst segment | apartments for rent 17.9%, land for rent 56.8% |
+| Price range | contains the asking price about 80% of the time |
+| Method | average of LightGBM and a graph neural network |
+
+Contents: [Method](#method) · [Accuracy](#accuracy) · [Data](#data) · [Limitations](#limitations) ·
+[Run it yourself](#run-it-yourself) · [Licences and crawling rules](#data-licences)
+
+## Method
+
+![Animated diagram: five data sources are cleaned into features, go through two models, and are averaged into a price range](docs/pipeline.svg)
+
+### 1. Collect and clean
+
+Ads from the portals use different words for the same thing, so certificates, furnishing and place
+names are first mapped to one vocabulary. Then `clean.py` removes duplicates and implausible prices,
+and corrects rents that are labelled monthly but are clearly yearly. An ad that appears on two portals
+is counted once. All rents are stored per year.
+
+### 2. Describe each property with 80 features
+
+| Group | Examples | Source |
 |---|---|---|
-| 1. URL list | `hargawajar seed` | ~1.58 million listing URLs from Pinhome's official sitemap |
-| 2. Crawl | `hargawajar crawl --limit 6000` | listing details in `data/listings.sqlite` (repeatable, resumes) |
-| 3. Population | `hargawajar worldpop` | WorldPop 1 km raster (10 MB) |
-| 4. POI + roads | download `indonesia-latest.osm.pbf` from Geofabrik to `data/reference/`, then `hargawajar osm` | local index `osm_index.npz` |
-| 5. Features | `hargawajar features` | `data/features.parquet` |
-| 6. Model | `hargawajar train` | LightGBM + GNN (P10/P50/P90) and cross-validation metrics in `data/model/` |
-| 7. Web | `hargawajar serve` | map at http://127.0.0.1:8000 |
+| Property | land and building area, bedrooms, floors, electricity, certificate, furnishing | listing |
+| From the ad text | road access, condition, corner lot, gated cluster, pool, frontage, building age | keyword rules in `rules.py` |
+| Nearby places | distance to schools, hospitals, malls, stations; number of shops and offices within 1 and 3 km | OpenStreetMap |
+| Access | nearest road class, distance to main roads, toll gates and the city centre | OpenStreetMap |
+| Growth | built-up area 1985-2015, building growth 2016-2023 | satellite: WSF-Evolution, Google Open Buildings |
+| People and income | population density and growth, relative wealth, night lights, 2026 minimum wage | WorldPop, Meta, government figures |
+| Official land value | zone value at the point and around it | Jakarta only (ZNT, the official land value zones) |
+| Neighbourhood price | median price per m² of the 15 nearest listings of the same type, never including itself | listings |
 
-`hargawajar status` shows what is in the database.
+### 3. Two models that work differently
 
-**This repository contains code only.** Listings, geodata and trained models are not included, so the
-web app works only after you have run the steps above. Most of the location layers come from the
-scripts in `scripts/lake/`; features whose data is missing are left empty.
+**LightGBM** builds thousands of small decision trees on the feature table. It is good at rules such
+as "larger plots cost less per m²". There are separate models for sale and rent, each predicting a low
+(10th percentile), middle and high (90th percentile) price.
 
-## Setup
+**The graph neural network** treats listings as points connected to their neighbours. To price a
+property, it looks at the 16 nearest listings of the same kind and 8 of other kinds, learns how much
+attention each one deserves, and combines their prices per m².
+
+![Animated diagram: nearby listings send information to the property being priced, with stronger lines for more relevant neighbours](docs/graph-network.svg)
+
+### 4. Average and calibrate
+
+The final estimate is a 50/50 average of the two, calculated on the log price. The low-to-high range is
+then widened slightly, using held-out listings, until it contains about 80% of real asking prices
+(conformal calibration).
+
+The "price drivers" shown in the app come from the LightGBM half only.
+
+## Accuracy
+
+### How it was tested
+
+Every number below comes from listings the model had not seen, using five rounds of cross-validation.
+There are two versions of the test, because a random split alone looks better than real life:
+
+![Animated maps of Jakarta: the random test hides scattered listings, the new-area test hides whole squares](docs/cross-validation.svg)
+
+- **Random test**: hides one listing in five. This is the situation in a city with plenty of data.
+- **New-area test**: hides whole squares of about 11 km. This is the situation in a place where no
+  listings were collected.
+
+### Results
+
+*Median error* means that half of the estimates are closer to the asking price than this, and half
+are further away.
+
+![Bar chart of median error for LightGBM, the graph network and their average](docs/accuracy-models.svg)
+
+The two models are about equally good alone, but they make different mistakes, so the average beats
+LightGBM by about 0.9 percentage points in both tests (95% intervals: 0.8 to 1.1 and 0.7 to 1.1).
+Graph network training is not exactly repeatable; between runs the gain varied from 0.7 to 0.9 points.
+
+![Bar chart of median error by property type](docs/accuracy-by-type.svg)
+
+![Line chart: share of estimates within a given distance of the asking price](docs/error-distribution.svg)
+
+![Density charts of estimate against asking price for sale and rent](docs/estimate-vs-asking.svg)
+
+The estimates follow asking prices across a very wide span, from tens of millions to more than a
+hundred billion rupiah. At the extremes they lean towards the middle: the cheapest 5%
+of ads are typically estimated 54% (sale) or 63% (rent) too high, and the most expensive 5% are estimated
+35% or 40% too low.
+
+![Bar chart: share of asking prices inside the predicted range, by property type](docs/range-coverage.svg)
+
+<details>
+<summary>All numbers in a table (final averaged model)</summary>
+
+| | Listings | Median error, random | Within ±20%, random | Median error, new areas | Within ±20%, new areas |
+|---|---:|---:|---:|---:|---:|
+| **For sale, all** | 25,719 | 25.0% | 41% | 28.7% | 36% |
+| House | 10,875 | 20.8% | 48% | 23.6% | 43% |
+| Apartment | 4,419 | 22.1% | 46% | 28.4% | 37% |
+| Shophouse | 4,842 | 28.9% | 36% | 31.3% | 34% |
+| Land | 5,583 | 37.3% | 29% | 42.8% | 25% |
+| **For rent, all** | 16,314 | 23.5% | 44% | 27.0% | 38% |
+| House | 5,669 | 20.8% | 48% | 23.2% | 43% |
+| Apartment | 3,952 | 17.9% | 54% | 24.7% | 41% |
+| Shophouse | 5,036 | 25.9% | 40% | 28.6% | 36% |
+| Land | 1,657 | 56.8% | 17% | 58.8% | 16% |
+
+</details>
+
+## Data
+
+![Dot map of Indonesia: listings are concentrated in Java and Bali](docs/coverage-map.svg)
+
+Listings are concentrated in Java and Bali. Elsewhere the model relies on location features and distant
+comparisons, and the app marks such estimates with lower confidence.
+
+| Portal | Listings after cleaning |
+|---|---:|
+| Pinhome | 32,489 |
+| DotProperty | 2,587 |
+| Rumah123 | 2,475 |
+| 99.co | 2,464 |
+| Brighton | 2,018 |
+
+Another 5,786 official land values from Jakarta help train the land model with a low weight. They are
+never used to measure accuracy.
+
+**This repository contains code only.** Listings, geodata and trained models are not included.
+
+## Limitations
+
+- **Asking prices are not sale prices.** Sellers often ask for more than they get, and the model cannot
+  see that difference.
+- **Land is hard.** The median error is 37% for sale and 57% for rent. Zoning, road frontage and land
+  status matter a lot, but ads rarely state them.
+- **Locations are approximate.** Most ads only name a village or district, so two streets in the same
+  village can get the same location.
+- **The extra map layers help only a little.** In an earlier test they cut the median sale error from
+  27.3% to 27.1%. More and cleaner price data matters more: adding four portals cut the error on
+  non-Pinhome ads from 32.8% to 29.2%.
+- **The metrics are slightly flattering.** Implausible prices are removed before testing, so the
+  strangest ads are not counted.
+- **Ads date from 2020 to 2026.** The ad year is a feature, and estimates use the current year.
+
+## Run it yourself
+
+Developed on Windows with Python 3.13. `lightgbm` and `torch` are pinned because newer versions crashed
+or failed to load on that machine.
 
 ```
 python -m venv .venv
 .venv\Scripts\python -m pip install -e .
 .venv\Scripts\python -m pip install pytest
+.venv\Scripts\python -m pytest -q
 ```
 
-Developed on Windows with Python 3.13. `lightgbm` and `torch` are pinned because newer versions
-crashed or failed to load on that machine.
+The web app needs a trained model, so run these steps in order:
 
-## Terms used in the code
-
-Stored values keep the Indonesian terms used by the portals:
-
-| Term | Meaning |
-|---|---|
-| `jual` / `sewa` | for sale / for rent (rents are per year) |
-| `rumah`, `tanah`, `ruko`, `apartemen` | house, land, shophouse, apartment |
-| `tidak_disebut`, `lainnya` | not stated, other |
-| kecamatan, kelurahan | district, urban village |
-| ZNT, NJOP | official land value zones, taxable property value |
-| UMP, UMK | provincial and city/regency minimum wage |
-
-## Features used by the model
-
-- **Property**: land and building area, bedrooms, floors, electricity, certificate, furnishing.
-- **From the description** (keyword rules, `rules.py`): road access, condition, usage, building age,
-  frontage, corner lot, gated cluster, private pool, leasehold.
-- **POI (OSM)**: distance to schools, universities, hospitals/clinics, markets, banks, malls,
-  supermarkets and stations; number of places to eat, shops, schools, banks and offices within 1 and 3 km.
-- **Roads and access (OSM)**: nearest road class, distance to main and arterial roads, distance to
-  toll gates, road network density, distance to the city centre.
-- **Building growth 2016-2023** (Google Open Buildings 2.5D Temporal): building density, growth in
-  built-up area, trend, acceleration, growth in count and volume, height index.
-- **Settlement history 1985-2015** (WSF-Evolution): share built up by 1985/2000/2015, share built up
-  after 2000, median year of development.
-- **Population**: WorldPop 2020 density and growth over 2000-2020 and 2010-2020.
-- **Socioeconomic**: Meta's Relative Wealth Index (CC BY-NC; disable with `HARGAWAJAR_NO_NC=1`),
-  2024 night lights and their growth since 2014.
-- **Official land value**: DKI Jakarta ZNT (zone value at the point and the 1.5 km median).
-- **2026 minimum wage**: 38 UMP + 253 UMK in `src/hargawajar/reference/umr_2026.csv`.
-- **Neighbourhood prices**: median price/m² of the 15 nearest listings of the same type (excluding itself).
-
-## Price data
-
-42,033 listings after cleaning: Pinhome 32,489, DotProperty 2,587, Rumah123 2,475, 99.co 2,464,
-Brighton 2,018. `sources.py` harmonises the four extra portals, and an ad that appears on two portals
-is counted once. The extra portals cut the median error on non-Pinhome ads from 32.8% to 29.2% and
-left Pinhome accuracy unchanged (`scripts/compare_sources.py`; measured with LightGBM before
-certificate and furnishing labels were unified in `clean.py`).
-
-Jakarta's ZNT adds 5,786 land reference rows, marked `source_kind=znt` and never scored.
-
-## Model
-
-The result is the 50/50 average of two models. The range is then calibrated with conformal prediction
-to cover about 80% of prices in the random test:
-
-- **LightGBM**: quantile regression on log price, separate for sale and rent (ZNT rows weighted 0.3).
-- **GNN** (`model/gnn.py`, PyTorch on CPU): graph attention over a graph of nearby listings. Each
-  property reads the price/m² of 16 neighbours in its own segment and 8 from other segments, with
-  weights learned from distance, difference in area and location features.
-
-Median error in 5-fold cross-validation. "Random" hides individual listings; "new areas" hides whole
-cells of about 11 km.
-
-| | LightGBM | GNN | Blend |
-|---|---|---|---|
-| Sale, random | 26.2% | 25.8% | **25.0%** |
-| Rent, random | 24.2% | 24.1% | **23.5%** |
-| Sale, new areas | 29.7% | 29.8% | **28.7%** |
-| Rent, new areas | 28.0% | 27.8% | **27.0%** |
-
-The blend beats LightGBM by 0.9 points in both tests (95% intervals: 0.8-1.1 and 0.7-1.1). On its own,
-the GNN is roughly on par with LightGBM. GNN training is not exactly repeatable: across runs, the
-blend's advantage ranged from 0.7 to 0.9 points. Details: `scripts/compare_gnn.py`.
-
-Blend by property type (random test):
-
-| | Sale | Rent |
+| Step | Command | Result |
 |---|---|---|
-| House | 20.8% | 20.8% |
-| Apartment | 22.1% | 17.9% |
-| Shophouse | 28.9% | 25.9% |
-| Land | 37.3% | 56.8% |
+| 1. List ads | `hargawajar seed` | about 1.58 million listing URLs from Pinhome's official sitemap |
+| 2. Collect | `hargawajar crawl --limit 6000` | listing details in `data/listings.sqlite`; run again to continue |
+| 3. Population | `hargawajar worldpop` | WorldPop 1 km grid |
+| 4. Places and roads | put `indonesia-latest.osm.pbf` from Geofabrik in `data/reference/`, then `hargawajar osm` | local index |
+| 5. Features | `hargawajar features` | `data/features.parquet` |
+| 6. Train | `hargawajar train` | both models and their test results in `data/model/` |
+| 7. Web app | `hargawajar serve` | http://127.0.0.1:8000 |
 
-The "price drivers" in the web app come from the LightGBM half only.
+- `hargawajar status` shows what has been collected.
+- Training takes about 1.5 hours on a CPU. Test results newer than the feature table are reused; after
+  changing model code, use `hargawajar train --fresh`.
+- The other four portals and the remaining map layers come from the scripts in `scripts/lake/`.
+  Features whose data is missing are left empty.
+- `python scripts/readme_figures.py` redraws the charts on this page from your own results.
+- With Claude credentials (`ant auth login` or `ANTHROPIC_API_KEY`), the app writes its explanation with
+  Claude. Without them it uses a template.
 
-`hargawajar train` reuses cross-validation results that are newer than the feature table. After
-changing model code, use `hargawajar train --fresh` (about 1.5 hours on CPU).
+### Code map
 
-## Raw data lake (`data/lake/`, not in this repository)
-
-There are nine groups. Resumable download scripts are in `scripts/lake/`, with the collection rules in
-`scripts/lake/RULES.md`. The scripts assume the project lives in `C:\dev\hargawajar`; adjust the path
-if yours differs.
-
-| Folder | Contents |
+| Path | Purpose |
 |---|---|
-| `gt_landvalue` | DKI Jakarta NJOP 2024 and ZNT, NJOP regulation PDFs |
-| `gt_transactions` | state auctions, Bank Mandiri foreclosed assets, BI/BIS price indices |
-| `google_buildings` | Open Buildings v3 (points + polygons) and 2016-2023 temporal aggregates |
-| `settlement_history` | WorldPop 2000-2030, WSF-Evolution, WSF2019, HRSL, GHSL (partial) |
-| `overture` | POI, buildings, roads, land use, boundaries |
-| `socioeconomic` | RWI, night lights, Ookla, INDO-DAPOER, GDP grid |
-| `hazard_terrain` | DEM, floods, land cover, surface water, land subsidence, earthquakes |
-| `admin_public` | boundaries down to village level, kelurahan points, minimum wages, facilities, transit, zoning |
-| `listings_extra` | Rumah123, 99.co, DotProperty, Brighton and Ray White listings |
+| `src/hargawajar/scrape/` | one adapter per portal |
+| `src/hargawajar/clean.py`, `sources.py`, `rules.py` | cleaning, merging portals, reading ad text |
+| `src/hargawajar/geo/` | location features |
+| `src/hargawajar/model/` | LightGBM, graph network, evaluation, prediction |
+| `src/hargawajar/api.py`, `web/` | web app |
+| `scripts/` | experiments, README figures, data downloads |
 
-## Known limitations
-
-- **Asking prices, not transactions.** Indonesia has no open transaction data. The official
-  references available are Jakarta's ZNT/NJOP and auction reserve prices (a lower bound).
-- **Land is the weakest segment**: median error of 37% (sale) and 57% (rent).
-- **Locations are mostly at kelurahan level.** Listings are placed inside their kelurahan by name
-  matching; those without a kelurahan name stay at the district centre.
-- **The extra location layers barely improved accuracy** (median sale error 27.3% -> 27.1% in an earlier
-  test). The limit is the amount and noise of price data, not location features.
-- **Metrics are slightly flattering.** Outliers are removed using the price itself, so the strangest
-  ads are not tested.
-- **Rent period labels are noisy.** `clean.py` corrects them with an imperfect heuristic.
-- **Ad years vary** (2020-2026). `posted_year` is a feature, and predictions use the current year.
+Some Indonesian words remain in the code on purpose: they are the text the program has to recognise in
+ads, portal addresses and official datasets.
 
 ## Data licences
 
 Check each source's terms before using this commercially.
 
-- Non-commercial: Meta RWI, Ookla, GEM, GADM.
-- No stated licence: the Jakarta ZNT layer, which the province publishes through Jakarta Satu.
-- Not collected, because the owners bar AI use: the national Bhumi BPN ZNT and BNPB's InaRISK.
+- Map data © OpenStreetMap contributors (ODbL).
+- Non-commercial only: Meta Relative Wealth Index (switch it off with `HARGAWAJAR_NO_NC=1`), Ookla, GEM
+  and GADM.
+- No stated licence: the Jakarta land value zones, published by the province through Jakarta Satu.
+- Not collected, because the owners bar AI use: the national land agency's land value zones (Bhumi)
+  and the disaster agency's InaRISK.
 
-## Crawling rules
+### Crawling rules
 
-Only pages allowed by `robots.txt`, a delay between requests, an honest User-Agent, and a stop when a
-site refuses (repeated 403/429). Agent names, phone numbers and emails are not stored, and phone
-numbers and emails inside descriptions are masked.
-
-## Explanations by Claude
-
-`explain.py` calls `claude-opus-5-5` through the `anthropic` SDK. Credentials: `ant auth login` or
-`ANTHROPIC_API_KEY`. Without credentials the web app still works and uses a template explanation.
-
-## Tests
-
-```
-.venv\Scripts\python -m pytest -q
-```
+Only pages allowed by `robots.txt`, a delay between requests, an honest User-Agent, and a full stop when
+a site refuses. Names of agents, phone numbers and emails are not stored, and any that appear inside a
+description are masked.

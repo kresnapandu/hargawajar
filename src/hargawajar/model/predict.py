@@ -22,7 +22,7 @@ LABELS = {
     "bathrooms": "bathrooms", "floors": "number of floors", "electricity": "electricity capacity",
     "lat": "position (latitude)", "lon": "position (longitude)", "posted_year": "price year",
     "pop_density": "population density", "pop_density_area": "population density nearby",
-    "umr": "regional minimum wage", "dist_city_center_km": "distance to city centre",
+    "min_wage": "regional minimum wage", "dist_city_center_km": "distance to city centre",
     "nb_logppm2": "price/m² of nearby listings", "nb_dist_km": "distance to comparable listings",
     "nb_n5km": "similar listings within 5 km",
     "dist_school_km": "distance to school", "dist_university_km": "distance to university",
@@ -41,7 +41,7 @@ LABELS = {
     "poi_total_1km": "all amenities within 1 km", "znt_point": "official land value (ZNT) here",
     "znt_area_med": "official land value (ZNT) nearby", "source_kind": "price source type",
     "x_road_access": "road access", "x_road_width_m": "road width", "x_condition": "building condition",
-    "x_usage": "usage", "x_building_age": "building age", "x_hook": "corner lot",
+    "x_usage": "usage", "x_building_age": "building age", "x_corner_lot": "corner lot",
     "x_frontage_m": "frontage", "x_distressed": "distressed seller", "x_in_cluster": "in a gated cluster",
     "x_pool": "private pool", "x_leasehold": "leasehold",
     "rwi": "relative wealth index", "ntl_2024": "night lights (economic activity)",
@@ -92,7 +92,7 @@ class Valuer:
             # Similar in size and close by: log-area difference + a 0.1 penalty per km.
             r["score"] = (np.log(r["area"]) - np.log(area)).abs() + r["dist_km"] / 10
             r = r.sort_values("score")
-        cols = ["title", "price", "ppm2", "area", "land_area", "building_area", "bedrooms",
+        cols = ["property_type", "price", "ppm2", "area", "land_area", "building_area", "bedrooms",
                 "district", "city", "dist_km", "posted_year", "url"]
         out = r.head(n)[cols].replace({np.nan: None}).to_dict("records")
         return out
@@ -103,7 +103,7 @@ class Valuer:
                 floors: float | None = None, certificate: str | None = None,
                 furnishing: str | None = None, electricity: float | None = None,
                 road_access: str | None = None, condition: str | None = None,
-                usage: str | None = None, hook: bool = False, in_cluster: bool = False,
+                usage: str | None = None, corner_lot: bool = False, in_cluster: bool = False,
                 pool: bool = False, leasehold: bool = False, year_built: int | None = None,
                 frontage_m: float | None = None) -> dict:
         if listing_type not in self.models:
@@ -118,7 +118,7 @@ class Valuer:
             "floors": floors, "certificate": certificate, "furnishing": furnishing,
             "electricity": electricity, "province": region["province"],
             "posted_year": datetime.now().year, **loc, **ctx,
-            **for_prediction(road_access, condition, usage, hook, in_cluster, pool, leasehold,
+            **for_prediction(road_access, condition, usage, corner_lot, in_cluster, pool, leasehold,
                              year_built, frontage_m),
         }])
         ref = self.ref[listing_type]
@@ -127,7 +127,7 @@ class Valuer:
 
         models = self.models[listing_type]
         logs = np.array([float(models[q].predict(X)[0]) for q in QUANTILES])
-        by_building = property_type in ("apartemen", "ruko")
+        by_building = property_type in ("apartment", "shophouse")
         area = (building_area or land_area) if by_building else (land_area or building_area)
         if not area:
             raise ValueError("enter the land area or the building area")
@@ -156,7 +156,7 @@ class Valuer:
             confidence = "medium"
         return {
             "listing_type": listing_type, "property_type": property_type,
-            "unit": "Rp" if listing_type == "jual" else "Rp/year",
+            "unit": "Rp" if listing_type == "sale" else "Rp/year",
             "low": float(low), "mid": float(mid), "high": float(high),
             "per_m2": float(mid / area),
             "area_basis": "building" if by_building else "land",

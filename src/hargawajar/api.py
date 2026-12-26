@@ -18,8 +18,8 @@ WEB = Path(__file__).parent / "web"
 class Query(BaseModel):
     lat: float = Field(ge=-11.5, le=6.5)
     lon: float = Field(ge=94.5, le=141.5)
-    listing_type: Literal["jual", "sewa"]
-    property_type: Literal["rumah", "apartemen", "ruko", "tanah"]
+    listing_type: Literal["sale", "rent"]
+    property_type: Literal["house", "apartment", "shophouse", "land"]
     land_area: float | None = Field(default=None, gt=0, le=1_000_000)
     building_area: float | None = Field(default=None, gt=0, le=1_000_000)
     bedrooms: float | None = Field(default=None, ge=0, le=50)
@@ -28,10 +28,10 @@ class Query(BaseModel):
     certificate: str | None = None
     furnishing: str | None = None
     electricity: float | None = Field(default=None, ge=0, le=1_000_000)
-    road_access: Literal["gang_motor", "1_mobil", "2_mobil", "jalan_raya"] | None = None
-    condition: Literal["baru", "renovasi", "siap_huni", "perlu_renovasi", "hitung_tanah"] | None = None
-    usage: Literal["hunian", "kos_kontrakan", "usaha", "gudang_industri"] | None = None
-    hook: bool = False
+    road_access: Literal["alley_motorbike", "1_car", "2_cars", "main_road"] | None = None
+    condition: Literal["new", "renovated", "move_in_ready", "needs_renovation", "land_value_only"] | None = None
+    usage: Literal["home", "boarding_rental", "business", "warehouse_industrial"] | None = None
+    corner_lot: bool = False
     in_cluster: bool = False
     pool: bool = False
     leasehold: bool = False

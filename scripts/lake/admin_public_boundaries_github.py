@@ -5,7 +5,7 @@
 - cahyadsn/wilayah (MIT): kode+nama table (db/wilayah.sql) + archives 2016-2023.
 - yonatanyl/KODE-WILAYAH-KEPMENDAGRI-2025: xlsx of the same decree.
 - Alf-Anas/batas-administrasi-indonesia (no licence stated): Kemendagri/BIG extracts, 2020 gpkg
-  village layer + 2023 update (7z split) for kel/desa and kecamatan.
+  village layer + 2023 update (7z split) for villages and districts.
 Resumable: every file is skipped when present.
 """
 from admin_public_common import LAKE, fetch_all, get

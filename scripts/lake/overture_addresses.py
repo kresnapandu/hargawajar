@@ -1,6 +1,6 @@
 r"""Overture Maps 'addresses' theme -> data/lake/overture/addresses/address/ (Indonesia only).
 
-Run: C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\overture_addresses.py [--release X|latest]
+Run: python scripts/lake/overture_addresses.py [--release X|latest]
 Resumable. See overture_common.py.
 
 Release 2026-11-18.0 has NO Indonesian addresses: the only rows inside the Indonesia

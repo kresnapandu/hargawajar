@@ -1,11 +1,12 @@
 """Download Google Open Buildings v3 (points + polygons, S2 level-4 gzip CSV shards) for every S2
 level-4 cell intersecting the Indonesia bbox. Resumable (.part + size check).
 Usage: python google_buildings_v3.py [points|polygons|both]   (default both)"""
+from pathlib import Path
 import os, sys, re, time, urllib.request
 import s2sphere as s2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from google_buildings_list import listing
-ROOT = r"C:\dev\hargawajar\data\lake\google_buildings\v3"
+ROOT = str(Path(__file__).resolve().parents[2] / "data/lake/google_buildings/v3")
 BUCKET = "open-buildings-data"
 UA = {"User-Agent": "hargawajar-research/0.1"}
 

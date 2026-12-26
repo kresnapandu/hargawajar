@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 import requests
 
-ROOT = Path(r"C:\dev\hargawajar")
+ROOT = Path(__file__).resolve().parents[2]
 LAKE = ROOT / "data" / "lake" / "admin_public"
 UA = "hargawajar-research/0.1"
 CLOUD_HOSTS = ("githubusercontent.com", "github.com", "amazonaws.com", "googleapis.com",

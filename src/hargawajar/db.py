@@ -21,8 +21,8 @@ CREATE INDEX IF NOT EXISTS ix_frontier_status ON frontier(source, status);
 CREATE TABLE IF NOT EXISTS listings (
     url TEXT PRIMARY KEY,
     source TEXT NOT NULL,
-    listing_type TEXT NOT NULL,     -- jual (sale) | sewa (rent)
-    property_type TEXT NOT NULL,    -- rumah (house) | apartemen | ruko (shophouse) | tanah (land)
+    listing_type TEXT NOT NULL,     -- sale | rent
+    property_type TEXT NOT NULL,    -- house | apartment | shophouse | land
     title TEXT,
     price REAL,                     -- rupiah; rents normalised to per year
     rent_period TEXT,

@@ -1,6 +1,6 @@
 r"""Verify the local Overture extract: per-type files / rows / bytes, plus histograms.
 
-Run: C:\dev\hargawajar\.venv\Scripts\python.exe scripts\lake\overture_verify.py
+Run: python scripts/lake/overture_verify.py
 Read-only. Row counts are compared with each type's _manifest.json.
 """
 import json

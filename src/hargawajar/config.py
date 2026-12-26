@@ -25,11 +25,8 @@ HOST_DELAY = {
     "nominatim.openstreetmap.org": 1.1,
 }
 DEFAULT_DELAY = 2.0
-
-# Stored values keep the Indonesian market terms used by the portals:
-# rumah = house, apartemen = apartment, ruko = shophouse, tanah = land; jual = sale, sewa = rent.
-PROPERTY_TYPES = ["rumah", "apartemen", "ruko", "tanah"]
-LISTING_TYPES = ["jual", "sewa"]
+PROPERTY_TYPES = ["house", "apartment", "shophouse", "land"]
+LISTING_TYPES = ["sale", "rent"]
 
 for _p in (DATA, CACHE, OVERPASS_CACHE, MODEL_DIR, WORLDPOP_TIF.parent):
     _p.mkdir(parents=True, exist_ok=True)

@@ -26,7 +26,7 @@ K_SAME, K_OTHER, K_HOP2 = 16, 8, 6
 HIDDEN = 96
 CATS = [c for c in CATEGORICAL if c != "source_kind"] + ["listing_type"]
 NUMS = [c for c in NUMERIC if c not in NB_FEATURES]
-LOG_COLS = {"land_area", "building_area", "electricity", "pop_density", "pop_density_area", "umr",
+LOG_COLS = {"land_area", "building_area", "electricity", "pop_density", "pop_density_area", "min_wage",
             "dist_city_center_km", "znt_point", "znt_area_med", "bldg_count_1km"}
 N_EDGE = 5
 

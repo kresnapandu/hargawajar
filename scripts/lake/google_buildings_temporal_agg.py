@@ -16,6 +16,7 @@ Progress log (resume key): agg64m/_done.csv   (tile_key,status,region,epsg,x0,y0
 Usage: python google_buildings_temporal_agg.py [--regions 1_java,2_bali] [--limit N] [--procs 6]
 Resumable: re-run the same command; finished tiles are skipped. Needs tiles_index.csv
 (google_buildings_temporal_index.py)."""
+from pathlib import Path
 import os, sys, csv, argparse, time, threading
 os.environ.update({
     "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif",
@@ -23,7 +24,7 @@ os.environ.update({
     "GDAL_HTTP_RETRY_DELAY": "3", "GDAL_HTTP_TIMEOUT": "120", "VSI_CACHE": "FALSE",
     "GDAL_HTTP_MERGE_CONSECUTIVE_RANGES": "YES", "GDAL_NUM_THREADS": "1"})
 import numpy as np
-ROOT = r"C:\dev\hargawajar\data\lake\google_buildings\temporal"
+ROOT = str(Path(__file__).resolve().parents[2] / "data/lake/google_buildings/temporal")
 OUT = os.path.join(ROOT, "agg64m")
 BASE = "/vsicurl/https://storage.googleapis.com/open-buildings-temporal-data/"
 YEARS = list(range(2016, 2024))

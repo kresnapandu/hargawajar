@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harga Wajar — fair property prices in Indonesia</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --paper: #f4f0e6; --card: #fbf9f3; --ink: #17302b; --muted: #5d6f69;
+    --line: #d8d1bf; --accent: #b4532a; --teal: #1f5c52; --good: #2f7a4f; --warn: #a66a12; --bad: #9c3b2e;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper);
+         display: grid; grid-template-columns: minmax(340px, 430px) 1fr; }
+  aside { overflow-y: auto; height: 100vh; padding: 22px 22px 40px; border-right: 1px solid var(--line); }
+  #map { height: 100vh; }
+  h1 { font: 600 26px/1.1 Georgia, "Times New Roman", serif; margin: 0 0 4px; letter-spacing: -.01em; }
+  h1 span { color: var(--accent); }
+  .lede { color: var(--muted); margin: 0 0 18px; font-size: 13.5px; }
+  h2 { font: 600 12px/1 inherit; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg label { text-align: center; padding: 8px 4px; cursor: pointer; background: var(--card); border-right: 1px solid var(--line); font-size: 14px; }
+  .seg label:last-child { border-right: 0; }
+  .seg input:checked + label { background: var(--teal); color: #fff; }
+  .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field select { width: 100%; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font: inherit; color: inherit; }
+  .field input:focus, .field select:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: var(--teal); }
+  .pin { font-size: 13px; padding: 9px 11px; border: 1px dashed var(--line); border-radius: 8px; background: var(--card); color: var(--muted); }
+  .pin b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .more { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 8px 12px; }
+  .more summary { cursor: pointer; font-size: 13.5px; color: var(--teal); font-weight: 600; }
+  .more .grid { margin-top: 10px; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 10px; font-size: 13.5px; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  button { width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: 600 15px inherit; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .error { color: var(--bad); font-size: 13.5px; margin-top: 10px; }
+  #result { display: none; }
+  .price { font: 600 30px/1.15 Georgia, serif; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  .sub { color: var(--muted); font-size: 13.5px; }
+  .range { position: relative; height: 10px; border-radius: 5px; margin: 16px 0 6px;
+           background: linear-gradient(90deg, #cfe0d8, var(--teal) 50%, #cfe0d8); }
+  .range i { position: absolute; left: 50%; top: -4px; width: 3px; height: 18px; background: var(--accent); border-radius: 2px; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; color: #fff; }
+  .badge.good { background: var(--good); } .badge.medium { background: var(--warn); } .badge.low { background: var(--bad); }
+  .explain { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+  .src { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .driver { display: grid; grid-template-columns: 1fr 64px; gap: 8px; align-items: center; font-size: 13.5px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .driver em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .up { color: var(--good); } .down { color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  a { color: var(--teal); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; font-size: 13px; }
+  .facts div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 3px 0; }
+  .facts span { color: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 16px; }
+  @media (max-width: 800px) { body { grid-template-columns: 1fr; } #map { height: 45vh; order: -1; } aside { height: auto; border-right: 0; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Harga <span>Wajar</span></h1>
+  <p class="lede">Fair price estimates for property in Indonesia. Click a location on the map, fill in the details, and see the fair price range.</p>
+
+  <form id="form">
+    <div class="seg" role="radiogroup" aria-label="Transaction type">
+      <input type="radio" name="listing_type" id="lt-jual" value="jual" checked><label for="lt-jual">Buy</label>
+      <input type="radio" name="listing_type" id="lt-sewa" value="sewa"><label for="lt-sewa">Rent</label>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Property type">
+      <input type="radio" name="property_type" id="pt-rumah" value="rumah" checked><label for="pt-rumah">House</label>
+      <input type="radio" name="property_type" id="pt-apartemen" value="apartemen"><label for="pt-apartemen">Apartment</label>
+      <input type="radio" name="property_type" id="pt-ruko" value="ruko"><label for="pt-ruko">Shophouse</label>
+      <input type="radio" name="property_type" id="pt-tanah" value="tanah"><label for="pt-tanah">Land</label>
+    </div>
+
+    <div class="pin" id="pin">No point selected. Click the map to choose a location.</div>
+
+    <h2>Details</h2>
+    <div class="grid">
+      <div class="field" data-for="rumah ruko tanah"><label for="land_area">Land area (m²)</label><input id="land_area" type="number" min="1" step="any" inputmode="decimal"></div>
+      <div class="field" data-for="rumah ruko apartemen"><label for="building_area">Building area (m²)</label><input id="building_area" type="number" min="1" step="any" inputmode="decimal"></div>
+      <div class="field" data-for="rumah apartemen"><label for="bedrooms">Bedrooms</label><input id="bedrooms" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="field" data-for="rumah apartemen ruko"><label for="bathrooms">Bathrooms</label><input id="bathrooms" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="field" data-for="rumah ruko"><label for="floors">Floors</label><input id="floors" type="number" min="1" step="1" inputmode="numeric"></div>
+      <div class="field" data-for="rumah apartemen ruko"><label for="electricity">Electricity (VA)</label><input id="electricity" type="number" min="0" step="any" inputmode="numeric"></div>
+      <div class="field"><label for="certificate">Certificate</label><select id="certificate"><option value="">Not sure</option></select></div>
+      <div class="field" data-for="rumah apartemen ruko"><label for="furnishing">Furnishing</label><select id="furnishing"><option value="">Not sure</option></select></div>
+    </div>
+
+    <details class="more">
+      <summary>More details (optional)</summary>
+      <div class="grid">
+        <div class="field"><label for="road_access">Road access</label><select id="road_access">
+          <option value="">Not sure</option><option value="gang_motor">Alley / motorbike only</option>
+          <option value="1_mobil">Fits 1 car</option><option value="2_mobil">Fits 2 cars</option>
+          <option value="jalan_raya">On a main road</option></select></div>
+        <div class="field" data-for="rumah apartemen ruko"><label for="condition">Building condition</label><select id="condition">
+          <option value="">Not sure</option><option value="baru">New</option>
+          <option value="renovasi">Recently renovated</option><option value="siap_huni">Move-in ready</option>
+          <option value="perlu_renovasi">Needs renovation</option><option value="hitung_tanah">Priced as land only</option></select></div>
+        <div class="field"><label for="usage">Usage</label><select id="usage">
+          <option value="">Not sure</option><option value="hunian">Home</option>
+          <option value="kos_kontrakan">Boarding house / rental units</option><option value="usaha">Business / office</option>
+          <option value="gudang_industri">Warehouse / industrial</option></select></div>
+        <div class="field" data-for="rumah ruko apartemen"><label for="year_built">Year built</label><input id="year_built" type="number" min="1900" max="2030" step="1" inputmode="numeric"></div>
+        <div class="field" data-for="rumah ruko tanah"><label for="frontage_m">Frontage (m)</label><input id="frontage_m" type="number" min="1" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="checks">
+        <label data-for="rumah ruko tanah"><input type="checkbox" id="hook"> Corner lot</label>
+        <label data-for="rumah tanah"><input type="checkbox" id="in_cluster"> In a gated cluster</label>
+        <label data-for="rumah apartemen"><input type="checkbox" id="pool"> Private pool</label>
+        <label><input type="checkbox" id="leasehold"> Leasehold</label>
+      </div>
+    </details>
+    <button id="go" type="submit">Estimate fair price</button>
+    <div class="error" id="error" role="alert"></div>
+  </form>
+
+  <section id="result" aria-live="polite">
+    <h2>Estimate <span id="conf" class="badge"></span></h2>
+    <div class="price" id="mid"></div>
+    <div class="sub" id="perm2"></div>
+    <div class="range"><i></i></div>
+    <div class="ends"><span id="low"></span><span id="high"></span></div>
+    <div class="sub" id="acc"></div>
+
+    <h2>Explanation</h2>
+    <div class="explain" id="explain"></div>
+    <div class="src" id="explain-src"></div>
+
+    <h2>Price drivers</h2>
+    <div id="drivers"></div>
+
+    <h2>Location</h2>
+    <div class="facts" id="facts"></div>
+
+    <h2>Comparable listings</h2>
+    <table><tbody id="comps"></tbody></table>
+
+    <p class="note" id="note"></p>
+  </section>
+</aside>
+<div id="map" aria-label="Location picker map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const rp = v => {
+  if (v == null) return "–";
+  if (v >= 1e9) return "Rp " + (v / 1e9).toLocaleString("en-US", {maximumFractionDigits: 2}) + " billion";
+  if (v >= 1e6) return "Rp " + (v / 1e6).toLocaleString("en-US", {maximumFractionDigits: 1}) + " million";
+  return "Rp " + Math.round(v).toLocaleString("en-US");
+};
+const km = v => v == null ? "–" : (v < 1 ? Math.round(v * 1000) + " m" : v.toLocaleString("en-US", {maximumFractionDigits: 1}) + " km");
+
+const map = L.map("map").setView([-6.2, 106.82], 11);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19, attribution: "© OpenStreetMap contributors"
+}).addTo(map);
+let marker = null, point = null;
+const compLayer = L.layerGroup().addTo(map);
+map.on("click", e => {
+  point = e.latlng;
+  if (marker) marker.setLatLng(point); else marker = L.marker(point).addTo(map);
+  $("pin").innerHTML = "";
+  $("pin").append("Selected point: ");
+  const b = document.createElement("b");
+  b.textContent = point.lat.toFixed(5) + ", " + point.lng.toFixed(5);
+  $("pin").append(b);
+});
+
+function syncFields() {
+  const pt = document.querySelector("input[name=property_type]:checked").value;
+  document.querySelectorAll(".field[data-for], .checks label[data-for]").forEach(f => {
+    f.style.display = f.dataset.for.split(" ").includes(pt) ? "" : "none";
+  });
+}
+document.querySelectorAll("input[name=property_type]").forEach(r => r.addEventListener("change", syncFields));
+syncFields();
+
+const NICE = {shm: "SHM (freehold)", hgb: "HGB (right to build)", strata: "Strata title", girik: "Girik (customary)", lainnya: "Other",
+              furnished: "Furnished", semi_furnished: "Semi-furnished", non_furnished: "Unfurnished"};
+fetch("/api/meta").then(r => r.ok ? r.json() : Promise.reject(r)).then(m => {
+  for (const [id, list] of [["certificate", m.certificates], ["furnishing", m.furnishings]])
+    for (const v of list) $(id).add(new Option(NICE[v] || v, v));
+}).catch(() => { $("error").textContent = "The model is not ready. Train it first."; });
+
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("error").textContent = "";
+  if (!point) { $("error").textContent = "Choose a location on the map first."; return; }
+  const num = id => { const f = $(id); return f.closest(".field").style.display === "none" || f.value === "" ? null : Number(f.value); };
+  const chk = id => { const f = $(id); return f.closest("label").style.display !== "none" && f.checked; };
+  const sel = id => { const f = $(id); return f.closest(".field").style.display === "none" ? null : (f.value || null); };
+  const body = {
+    lat: point.lat, lon: point.lng,
+    listing_type: document.querySelector("input[name=listing_type]:checked").value,
+    property_type: document.querySelector("input[name=property_type]:checked").value,
+    land_area: num("land_area"), building_area: num("building_area"), bedrooms: num("bedrooms"),
+    bathrooms: num("bathrooms"), floors: num("floors"), electricity: num("electricity"),
+    certificate: sel("certificate"), furnishing: sel("furnishing"),
+    road_access: sel("road_access"), condition: sel("condition"), usage: sel("usage"),
+    year_built: num("year_built"), frontage_m: num("frontage_m"),
+    hook: chk("hook"), in_cluster: chk("in_cluster"), pool: chk("pool"), leasehold: chk("leasehold"),
+  };
+  if (!body.land_area && !body.building_area) { $("error").textContent = "Enter the land area or the building area."; return; }
+  $("go").disabled = true; $("go").textContent = "Estimating…";
+  try {
+    const r = await fetch("/api/valuate", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const data = await r.json();
+    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invalid input.");
+    render(data);
+  } catch (e) {
+    $("error").textContent = e.message || "The estimate failed.";
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Estimate fair price";
+  }
+});
+
+function render(d) {
+  const per = d.listing_type === "sewa" ? " / year" : "";
+  $("result").style.display = "block";
+  $("conf").textContent = d.confidence + " confidence"; $("conf").className = "badge " + d.confidence;
+  $("mid").textContent = rp(d.mid) + per;
+  $("perm2").textContent = d.per_m2 ? rp(d.per_m2) + " per m² of " + d.area_basis + per : "";
+  $("low").textContent = rp(d.low); $("high").textContent = rp(d.high);
+  const a = d.segment_accuracy;
+  $("acc").textContent = `The range covers ~80% of comparable asking prices. Median model error in this segment: ${(a.mdape * 100).toFixed(0)}% (cross-validated on ${a.n.toLocaleString("en-US")} listings).`;
+
+  $("explain").textContent = d.explanation ? d.explanation.text : "";
+  $("explain-src").textContent = d.explanation ? (d.explanation.source === "claude" ? "Written by Claude from the model's numbers." : "Template explanation (Claude is not available).") : "";
+
+  const dr = $("drivers"); dr.innerHTML = "";
+  for (const x of d.drivers) {
+    const row = document.createElement("div"); row.className = "driver";
+    const name = document.createElement("span"); name.textContent = x.label;
+    const eff = document.createElement("em"); eff.className = x.effect_pct >= 0 ? "up" : "down";
+    eff.textContent = (x.effect_pct >= 0 ? "+" : "−") + Math.abs(x.effect_pct).toFixed(0) + "%";
+    row.append(name, eff); dr.append(row);
+  }
+
+  const L_ = d.location, facts = [
+    ["Area", [d.region.district, d.region.city].filter(Boolean).join(", ")],
+    ["Nearest road", L_.near_road_class], ["Main road", km(L_.dist_major_road_km)],
+    ["Toll gate", L_.dist_toll_km >= 8 ? "> 6 km" : km(L_.dist_toll_km)],
+    ["Station", L_.dist_station_km >= 4 ? "> 3 km" : km(L_.dist_station_km)],
+    ["School", L_.dist_school_km >= 4 ? "> 3 km" : km(L_.dist_school_km)],
+    ["Hospital/clinic", L_.dist_hospital_km >= 4 ? "> 3 km" : km(L_.dist_hospital_km)],
+    ["Mall", L_.dist_mall_km >= 4 ? "> 3 km" : km(L_.dist_mall_km)],
+    ["Market", L_.dist_market_km >= 4 ? "> 3 km" : km(L_.dist_market_km)],
+    ["Amenities in 1 km", L_.poi_total_1km],
+    ["Density", L_.pop_density == null ? "–" : Math.round(L_.pop_density).toLocaleString("en-US") + " people/km²"],
+    ["Minimum wage", rp(L_.umr)], ["City centre", km(L_.dist_city_center_km)],
+  ];
+  const fx = $("facts"); fx.innerHTML = "";
+  for (const [k, v] of facts) {
+    const row = document.createElement("div"), a_ = document.createElement("span"), b_ = document.createElement("b");
+    a_.textContent = k; b_.textContent = v == null ? "–" : v; b_.style.fontWeight = "500";
+    row.append(a_, b_); fx.append(row);
+  }
+
+  const tb = $("comps"); tb.innerHTML = ""; compLayer.clearLayers();
+  for (const c of d.comps) {
+    const tr = document.createElement("tr"), t1 = document.createElement("td"), t2 = document.createElement("td");
+    const link = document.createElement("a");
+    link.textContent = c.title || "Listing"; link.rel = "noopener noreferrer"; link.target = "_blank";
+    if (/^https:\/\//.test(c.url || "")) link.href = c.url;
+    const meta = document.createElement("div"); meta.className = "sub";
+    meta.textContent = [c.district, Math.round(c.area) + " m²", km(c.dist_km), c.posted_year].filter(Boolean).join(" · ");
+    t1.append(link, meta);
+    t2.className = "n"; t2.textContent = rp(c.price);
+    tr.append(t1, t2); tb.append(tr);
+  }
+  if (!d.comps.length) tb.innerHTML = "<tr><td>No comparable listings near this point.</td></tr>";
+  $("note").textContent = "Based on " + d.basis + ". Most source listings are located only to village (kelurahan) or district level, so differences between streets are not fully captured. The nearest listing is " + km(d.nearest_listing_km) + " away.";
+  $("result").scrollIntoView({behavior: "smooth", block: "start"});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+[project]
+name = "hargawajar"
+version = "0.1.0"
+description = "Fair price estimates for Indonesian property (sale and rent) from listings and location features"
+requires-python = ">=3.11"
+dependencies = [
+  "httpx", "pandas", "pyarrow", "numpy", "scipy", "scikit-learn", "lightgbm==4.6.0",  # 4.7.0 crashes (access violation) on Windows/Python 3.13
+  "torch==2.7.1",  # 2.9 and 2.16 failed to load DLLs on the dev machine (Windows); CPU is enough
+  "fastapi", "uvicorn[standard]", "anthropic", "typer", "s2sphere", "rasterio",
+  "osmium", "pyproj", "shapely",
+]
+
+[project.scripts]
+hargawajar = "hargawajar.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hargawajar = ["web/*", "reference/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

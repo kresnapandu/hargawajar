@@ -61,6 +61,22 @@
   .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; font-size: 13px; }
   .facts div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 3px 0; }
   .facts span { color: var(--muted); }
+  .after { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 14px; }
+  .after b { display: block; font-size: 18px; margin: 2px 0; }
+  .ask { margin-top: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-top: 14px; }
+  .card h2 { margin-top: 0; }
+  .verdict { font-size: 20px; font-weight: 700; margin: 10px 0 2px; }
+  .verdict.bad { color: #b3261e; } .verdict.warn { color: #8a5a00; } .verdict.ok { color: var(--teal); }
+  .why { margin: 8px 0; padding-left: 18px; font-size: 14px; } .why li { margin: 4px 0; }
+  .card h3 { font-size: 14px; margin: 14px 0 4px; }
+  .card table { width: 100%; font-size: 13px; border-collapse: collapse; } .card th { text-align: right; font-weight: 500; color: var(--muted); padding: 3px 0; }
+  .card th:first-child { text-align: left; } #path td, #places td { padding: 4px 0; border-bottom: 1px solid var(--line); text-align: right; }
+  #path td:first-child, #places td:first-child { text-align: left; }
+  .bench { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-top: 10px; font-size: 14px; }
+  .bench b { text-align: right; } .bench .sub { grid-column: 1 / -1; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .risk { display: grid; grid-template-columns: 74px 1fr; gap: 10px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 13px; }
+  .risk .lvl { font-weight: 600; } .risk .high { color: #b3261e; } .risk .medium { color: #8a5a00; }
   .note { font-size: 12px; color: var(--muted); margin-top: 16px; }
   @media (max-width: 800px) { body { grid-template-columns: 1fr; } #map { height: 45vh; order: -1; } aside { height: auto; border-right: 0; } }
 </style>
@@ -68,7 +84,7 @@
 <body>
 <aside>
   <h1>Fair <span>Price</span> Indonesia</h1>
-  <p class="lede">Fair price estimates for property in Indonesia. Click a location on the map, fill in the details, and see the fair price range.</p>
+  <p class="lede">Fair price estimates for property in Indonesia. Click a location on the map, fill in the details, and see whether the price is too high and how the value may grow.</p>
 
   <form id="form">
     <div class="seg" role="radiogroup" aria-label="Transaction type">
@@ -83,6 +99,10 @@
     </div>
 
     <div class="pin" id="pin">No point selected. Click the map to choose a location.</div>
+
+    <div class="field ask"><label for="asking" id="asking-label">Asking price (Rp), to check if it is too high</label>
+      <input id="asking" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1,500,000,000" aria-describedby="asking-hint"><div class="sub" id="asking-hint"></div></div>
+    <div class="field" id="years-box"><label for="years">Look ahead</label><select id="years"><option value="3">3 years</option><option value="5" selected>5 years</option><option value="10">10 years</option></select></div>
 
     <h2>Details</h2>
     <div class="grid">
@@ -126,12 +146,42 @@
   </form>
 
   <section id="result" aria-live="polite">
-    <h2>Estimate <span id="conf" class="badge"></span></h2>
+    <div class="card">
+    <h2>1. Is it overpriced? <span id="conf" class="badge"></span></h2>
+    <div class="verdict" id="verdict"></div>
+    <div class="sub" id="verdict-sub"></div>
+    <ul class="why" id="check-why"></ul>
+    <h3>Estimated price in ads</h3>
     <div class="price" id="mid"></div>
     <div class="sub" id="perm2"></div>
     <div class="range"><i></i></div>
     <div class="ends"><span id="low"></span><span id="high"></span></div>
     <div class="sub" id="acc"></div>
+    <h3>Evidence: the most similar ads</h3>
+    <div class="sub">"Adjusted" is what each ad would ask if it had this property's size, location and year.</div>
+    <table><tbody id="comps"></tbody></table>
+    </div>
+
+    <div class="card" id="outlook">
+      <h2>2. How may the value grow?</h2>
+      <div class="verdict ok" id="grow"></div>
+      <div class="sub" id="grow-sub"></div>
+      <table><thead><tr><th>Year</th><th>Low</th><th>Expected</th><th>High</th></tr></thead><tbody id="path"></tbody></table>
+      <ul class="why" id="grow-money"></ul>
+      <h3>Why: how fast this area develops</h3>
+      <div class="sub" id="grow-rank"></div>
+      <ul class="why" id="grow-why"></ul>
+      <h3>Compared with other places within 40 km</h3>
+      <table><thead><tr><th>District</th><th>Price growth</th><th>Typical price/m²</th></tr></thead><tbody id="places"></tbody></table>
+      <div class="sub" id="grow-note"></div>
+    </div>
+
+    <div id="bench-box">
+      <h2>Asking price or fair price?</h2>
+      <div class="sub">Ads can be overpriced. These are three ways to look at the same property, before any risk deduction.</div>
+      <div class="bench" id="bench"></div>
+    </div>
+    <div class="after" id="after"></div>
 
     <h2>Explanation</h2>
     <div class="explain" id="explain"></div>
@@ -140,11 +190,12 @@
     <h2>Price drivers</h2>
     <div id="drivers"></div>
 
+    <h2>Risks at this location</h2>
+    <div id="risks"></div>
+    <div class="sub" id="risk-low"></div>
+
     <h2>Location</h2>
     <div class="facts" id="facts"></div>
-
-    <h2>Comparable listings</h2>
-    <table><tbody id="comps"></tbody></table>
 
     <p class="note" id="note"></p>
   </section>
@@ -186,6 +237,16 @@ function syncFields() {
 }
 document.querySelectorAll("input[name=property_type]").forEach(r => r.addEventListener("change", syncFields));
 syncFields();
+const digits = () => Number($("asking").value.replace(/\D/g, "")) || null;
+function syncAsking() {
+  const rent = $("lt-rent").checked;
+  $("asking-label").textContent = `Asking ${rent ? "rent per year" : "price"} (Rp), to check if it is too high`;
+  $("years-box").style.display = rent ? "none" : "";
+  $("asking-hint").textContent = digits() ? rp(digits()) + (rent ? " / year" : "") : "Optional";
+}
+$("asking").addEventListener("input", () => { if (digits()) $("asking").value = digits().toLocaleString("en-US"); syncAsking(); });
+document.querySelectorAll("input[name=listing_type]").forEach(r => r.addEventListener("change", syncAsking));
+syncAsking();
 
 const NICE = {freehold: "Freehold (SHM)", right_to_build: "Right to build (HGB)", strata: "Strata title", customary: "Customary (girik)", other: "Other",
               furnished: "Furnished", semi_furnished: "Semi-furnished", non_furnished: "Unfurnished"};
@@ -202,7 +263,7 @@ $("form").addEventListener("submit", async ev => {
   const chk = id => { const f = $(id); return f.closest("label").style.display !== "none" && f.checked; };
   const sel = id => { const f = $(id); return f.closest(".field").style.display === "none" ? null : (f.value || null); };
   const body = {
-    lat: point.lat, lon: point.lng,
+    lat: point.lat, lon: point.lng, asking_price: digits(), years: Number($("years").value),
     listing_type: document.querySelector("input[name=listing_type]:checked").value,
     property_type: document.querySelector("input[name=property_type]:checked").value,
     land_area: num("land_area"), building_area: num("building_area"), bedrooms: num("bedrooms"),
@@ -246,6 +307,85 @@ function render(d) {
   const a = d.segment_accuracy;
   $("acc").textContent = `The range covers ~80% of comparable asking prices. Median model error in this segment: ${(a.mdape * 100).toFixed(0)}% (cross-validated on ${a.n.toLocaleString("en-US")} listings).`;
 
+  const list = (id, items) => { $(id).replaceChildren(...items.map(t => { const li = document.createElement("li"); li.textContent = t; return li; })); };
+  const p1 = (x, sign) => (sign && x > 0 ? "+" : "") + (x * 100).toLocaleString("en-US", {maximumFractionDigits: 1, minimumFractionDigits: 1}).replace(/^-0\.0$/, "0.0").replace("-", "−") + "%";
+  const pk = d.price_check, vd = $("verdict");
+  if (pk) {
+    const [text, cls] = {overpriced: ["Yes, it looks overpriced", "bad"], high: ["On the expensive side", "warn"], normal: ["No, the price is normal", "ok"],
+      low: ["No, it is on the cheap side", "ok"], very_low: ["Unusually cheap: look for a hidden problem", "warn"]}[pk.verdict];
+    vd.textContent = text; vd.className = "verdict " + cls;
+    $("verdict-sub").textContent = `At ${rp(pk.asking)}${per}, it asks more than about ${Math.min(99, Math.max(1, Math.round(pk.share_cheaper * 100)))}% of similar properties.` + (pk.weak ? " Few ads nearby, so this is weak evidence." : "");
+    list("check-why", pk.reasons.map(r => r.text).concat(pk.unknown.length && pk.gap > 0.05 ? ["You did not fill in: " + pk.unknown.join(", ") + ". A good value there could justify part of the difference."] : []));
+  } else {
+    vd.textContent = "Enter the asking price to check it"; vd.className = "verdict"; $("verdict-sub").textContent = "Until then, compare any offer with the estimate below."; list("check-why", []);
+  }
+
+  const o = d.outlook; $("outlook").style.display = o ? "" : "none";
+  if (o) {
+    const end = o.path[o.path.length - 1], signed = v => (v < 0 ? "−" : "+") + Math.abs(v * 100).toFixed(0) + "%";
+    $("grow").textContent = `About ${rp(end.mid)} in ${o.years} years`;
+    $("grow-sub").textContent = `${p1(o.rate, true)} a year, likely between ${p1(o.rate_low, true)} and ${p1(o.rate_high, true)} (8 out of 10 cases). A projection from past ads, not a promise.`;
+    $("path").replaceChildren(...o.path.filter(x => o.years <= 5 || x.year % 2 === 0).map(x => {
+      const tr = document.createElement("tr");
+      for (const t of [x.year ? "Year " + x.year : "Now", rp(x.low), rp(x.mid), rp(x.high)]) { const td = document.createElement("td"); td.textContent = t; tr.append(td); }
+      return tr;
+    }));
+    const money = [`Compared with ${rp(o.paid)} today: ${signed(o.gain)} after ${o.years} years (likely ${signed(o.gain_low)} to ${signed(o.gain_high)}), before taxes, fees and upkeep.`];
+    if (o.paid > o.start * 1.05) money.push(o.break_even_years == null || o.break_even_years > 10 ? "If the estimate is right, it takes more than 10 years of growth to earn back the extra price."
+      : `If the estimate is right, it takes about ${Math.ceil(o.break_even_years)} years of growth to earn back the extra price.`);
+    money.push(`Consumer prices rose about ${p1(o.inflation)} a year in 2020-2025, so the expected growth is ${o.rate > o.inflation ? "above" : "below"} inflation.`);
+    if (o.rent_yield) money.push(`Renting it out could bring about ${rp(o.yearly_rent)} a year, ${p1(o.rent_yield)} of the price, before costs and empty months.`);
+    list("grow-money", money);
+    $("grow-rank").textContent = `This spot develops faster than ${Math.round(o.faster_than * 100)}% of the districts with ads in Indonesia` + (o.faster_than_near == null ? "." : ` and ${Math.round(o.faster_than_near * 100)}% of those within 40 km.`);
+    list("grow-why", o.reasons.map(r => (r.up === true ? "▲ " : r.up === false ? "▼ " : "") + r.text));
+    const row = (name, rate, ppm2, bold) => { const tr = document.createElement("tr"); for (const t of [name, p1(rate, true) + " / year", ppm2]) { const td = document.createElement("td"); td.textContent = t; if (bold) td.style.fontWeight = "600"; tr.append(td); } return tr; };
+    const place = x => row(`${x.district}, ${cityName(x.city)} (${Math.round(x.km)} km)`, x.rate, rp(x.ppm2));
+    $("places").replaceChildren(...o.faster_places.map(place), row("This location", o.rate, rp(d.per_m2), true), ...o.slower_places.slice().reverse().map(place));
+    $("grow-note").textContent = o.score_matters ? "Prices of this property type did rise faster in fast-developing areas. The differences between places are still uncertain."
+      : "Caution: for this property type, past ads do not clearly show faster price growth in fast-developing areas. The differences between places above are small and uncertain.";
+  }
+
+  const bn = $("bench"); bn.replaceChildren();
+  $("bench-box").style.display = d.benchmarks ? "" : "none";
+  if (d.benchmarks) {
+    const put = (name, value, note) => {
+      const n = document.createElement("span"), v = document.createElement("b"), t = document.createElement("div");
+      n.textContent = name; v.textContent = value; t.textContent = note; t.className = "sub"; bn.append(n, v, t);
+    };
+    const s = d.benchmarks.direct_sale, u = d.benchmarks.auction, kind = d.property_type;
+    put("Asking price in ads", rp(d.mid), "The estimate above, learned from public ads.");
+    put("Direct sale by a bank", s.mid ? rp(s.mid) : "Not enough data", s.mid
+      ? `Often ${rp(s.low)} to ${rp(s.high)}. Rough: based on only ${s.n} seized ${kind}s offered by banks without an auction, nationwide.`
+      : `Only ${s.n} seized ${kind === "land" ? "plots" : kind + "s"} of this kind were found.`);
+    put("Sold at auction", u.mid ? rp(u.low) + " to " + rp(u.high) : "Not enough data", u.mid
+      ? `Middle half of ${u.n} state auction sales. A forced sale, so treat it as a floor, not a fair price.`
+      : `Only ${u.n} auction sales of this kind were found.`);
+  }
+
+  const cut = d.risk_deduction, af = $("after"); af.replaceChildren();
+  const line = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; af.append(e); return e; };
+  const pct = x => (x * 100).toLocaleString("en-US", {maximumFractionDigits: 1}) + "%";
+  if (cut.share > 0) {
+    line("span", "After risk deduction");
+    line("b", rp(d.after_risk.mid) + per);
+    line("div", `${pct(cut.share)} off for ${cut.because.join(", ").toLowerCase()} (plausible range ${pct(cut.low)} to ${pct(cut.high)}). Full range ${rp(d.after_risk.low)} to ${rp(d.after_risk.high)}.`, "sub");
+    const src = line("div", "Ads hardly reflect these risks, so this deduction is an assumption taken from ", "sub");
+    const l = document.createElement("a"); l.textContent = "a published study"; l.href = cut.source.match(/https:\S+$/)[0]; l.target = "_blank"; l.rel = "noopener noreferrer";
+    src.append(l, ".");
+  } else {
+    line("span", "No risk deduction");
+    line("div", "The maps used here show no flood, landslide, tsunami or sinking-ground risk large enough for a deduction. That does not prove the place is safe: ask the neighbours about flooding.", "sub");
+  }
+
+  const rk = $("risks"); rk.replaceChildren();
+  for (const x of d.risks.filter(x => x.level !== "low")) {
+    const row = document.createElement("div"), l = document.createElement("span"), t = document.createElement("span"), n = document.createElement("b");
+    row.className = "risk"; l.className = "lvl " + x.level; l.textContent = x.level === "high" ? "High" : "Medium";
+    n.textContent = x.name; t.append(n, ": " + x.detail); row.append(l, t); rk.append(row);
+  }
+  const calm = d.risks.filter(x => x.level === "low").map(x => x.name.toLowerCase());
+  $("risk-low").textContent = calm.length ? "Low: " + calm.join(", ") + "." : "";
+
   $("explain").textContent = d.explanation ? d.explanation.text : "";
   $("explain-src").textContent = d.explanation ? (d.explanation.source === "claude" ? "Written by Claude from the model's numbers." : "Template explanation (Claude is not available).") : "";
 
@@ -282,12 +422,13 @@ function render(d) {
   for (const c of d.comps) {
     const tr = document.createElement("tr"), t1 = document.createElement("td"), t2 = document.createElement("td");
     const link = document.createElement("a");
-    link.textContent = [KIND[c.property_type], c.bedrooms ? c.bedrooms + " bedrooms" : null, c.building_area && c.land_area ? Math.round(c.building_area) + " m² built" : null].filter(Boolean).join(", "); link.rel = "noopener noreferrer"; link.target = "_blank";
+    link.textContent = [KIND[c.property_type], c.bedrooms ? c.bedrooms + " bedrooms" : null, c.building_area && c.land_area ? Math.round(c.building_area) + " m² built" : null, NICE[c.certificate] || null, {new: "new", renovated: "renovated", needs_renovation: "needs renovation"}[c.x_condition] || null, {main_road: "main road", alley_motorbike: "alley", "1_car": "1-car road", "2_cars": "2-car road"}[c.x_road_access] || null].filter(Boolean).join(", "); link.rel = "noopener noreferrer"; link.target = "_blank";
     if (/^https:\/\//.test(c.url || "")) link.href = c.url;
     const meta = document.createElement("div"); meta.className = "sub";
     meta.textContent = [c.district, Math.round(c.area) + " m²", km(c.dist_km), c.posted_year].filter(Boolean).join(" · ");
     t1.append(link, meta);
     t2.className = "n"; t2.textContent = rp(c.price);
+    if (c.adjusted) { const adj = document.createElement("div"); adj.className = "sub"; adj.textContent = "adjusted " + rp(c.adjusted); t2.append(adj); }
     tr.append(t1, t2); tb.append(tr);
   }
   if (!d.comps.length) tb.innerHTML = "<tr><td>No comparable listings near this point.</td></tr>";

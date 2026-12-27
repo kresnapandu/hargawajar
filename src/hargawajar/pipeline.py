@@ -13,6 +13,7 @@ from .geo.growth import growth_features
 from .attributes import defaults_for_rows, merge_extracted
 from .rules import load as load_extracted  # keyword rules; Claude results override if present
 from .geo.history import history_features
+from .geo.risk import risk_features, risk_table
 from .geo.villages import refine as refine_to_village
 from .geo.socio import socio_features
 from .geo.worldpop import density
@@ -21,10 +22,16 @@ from .reference import minimum_wage
 from .sources import fill_city_centers, load_extra
 
 LOC_CACHE = CACHE / "location_features.parquet"  # delete when a location feature definition changes
+RISK_CACHE = CACHE / "risk_features.parquet"     # same, for geo/risk.py
 
 
 def location_features(lat: float, lon: float) -> dict[str, float]:
-    """Features that depend only on the point: POI, roads, density, ZNT, building growth."""
+    """Everything that depends only on the point, including hazards and nuisances."""
+    return {**_surroundings(lat, lon), **risk_features(lat, lon)}
+
+
+def _surroundings(lat: float, lon: float) -> dict[str, float]:
+    """POI, roads, density, ZNT, building growth, history, wealth."""
     f = geo.for_point(lat, lon)
     f["pop_density"], f["pop_density_area"] = density(lat, lon)
     f.update(znt_features(lat, lon))
@@ -71,21 +78,26 @@ WORKERS = 4
 
 
 def _loc_chunk(points: list[tuple[float, float]]) -> list[dict]:
-    return [{"lat_r": la, "lon_r": lo, **location_features(la, lo)} for la, lo in points]
+    return [{"lat_r": la, "lon_r": lo, **_surroundings(la, lo)} for la, lo in points]
 
 
-def _loc_rows(points: list[tuple[float, float]], log) -> list[dict]:
+def _risk_chunk(points: list[tuple[float, float]]) -> list[dict]:
+    lat, lon = zip(*points)
+    return risk_table(lat, lon).assign(lat_r=lat, lon_r=lon).to_dict("records")
+
+
+def _loc_rows(points: list[tuple[float, float]], log, chunk=_loc_chunk) -> list[dict]:
     """Compute in parallel; chunks stay spatially ordered so the tile cache remains useful."""
     if len(points) < 200:
-        return _loc_chunk(points)
+        return chunk(points)
     from concurrent.futures import ProcessPoolExecutor
 
     chunks = [points[i:i + 100] for i in range(0, len(points), 100)]
     rows: list[dict] = []
     with ProcessPoolExecutor(WORKERS) as pool:
-        for i, part in enumerate(pool.map(_loc_chunk, chunks), 1):
+        for i, part in enumerate(pool.map(chunk, chunks), 1):
             rows += part
-            if i % 5 == 0:
+            if i % 20 == 0:
                 log(f"  location features {len(rows)}/{len(points)}")
     return rows
 
@@ -99,20 +111,20 @@ def _drop_cross_portal(df: pd.DataFrame) -> pd.DataFrame:
     return d[~dup].drop(columns="_o").sort_index().reset_index(drop=True)
 
 
-def _location_table(pts: pd.DataFrame, log) -> pd.DataFrame:
+def _location_table(pts: pd.DataFrame, log, cache=LOC_CACHE, chunk=_loc_chunk) -> pd.DataFrame:
     """Location features per point; only points missing from the cache are computed."""
     pts = pts.rename(columns={"lat": "lat_r", "lon": "lon_r"})
-    if LOC_CACHE.exists():
-        old = pd.read_parquet(LOC_CACHE)
+    if cache.exists():
+        old = pd.read_parquet(cache)
         todo = pts.merge(old[["lat_r", "lon_r"]], how="left", on=["lat_r", "lon_r"], indicator=True)
         todo = todo.loc[todo["_merge"] == "left_only", ["lat_r", "lon_r"]]
     else:
         old, todo = pd.DataFrame(), pts
     log(f"  from cache {len(pts) - len(todo)}, computing {len(todo)}")
     if len(todo):
-        new = pd.DataFrame(_loc_rows(list(todo.itertuples(index=False, name=None)), log))
+        new = pd.DataFrame(_loc_rows(list(todo.itertuples(index=False, name=None)), log, chunk))
         old = pd.concat([old, new], ignore_index=True)
-        old.to_parquet(LOC_CACHE, index=False)
+        old.to_parquet(cache, index=False)
     return pts.merge(old, on=["lat_r", "lon_r"], how="left")
 
 
@@ -139,6 +151,8 @@ def build_features(log=print) -> pd.DataFrame:
     pts = pts.iloc[np.lexsort((pts["lon"], pts["lat"], (pts["lon"] * 10).round(), (pts["lat"] * 10).round()))]
     log(f"computing location features for {len(pts)} unique points")
     loc = _location_table(pts, log)
+    log("computing hazards and nuisances for the same points")
+    loc = loc.merge(_location_table(pts, log, RISK_CACHE, _risk_chunk), on=["lat_r", "lon_r"], how="left")
     df["lat_r"], df["lon_r"] = df["lat"].round(4), df["lon"].round(4)
     df = df.merge(loc, on=["lat_r", "lon_r"], how="left").drop(columns=["lat_r", "lon_r"])
 

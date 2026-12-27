@@ -11,7 +11,11 @@ import pandas as pd
 
 from ..config import MODEL_DIR
 from ..attributes import for_prediction
+from ..benchmarks import benchmarks
 from ..geo.osm import haversine_km
+from ..outlook import outlook
+from ..pricecheck import check_price
+from ..geo.risk import FEATURE_NAMES as RISK_NAMES, risk_deduction, risk_report
 from ..pipeline import context_features, location_features
 from .common import FEATURES, NB_FEATURES, QUANTILES, design, neighbor_features
 
@@ -62,6 +66,12 @@ ROAD_CLASS = {1: "toll road", 2: "primary arterial", 3: "arterial", 4: "collecto
               6: "local", 7: "residential", 8: "alley/access", 9: "none within 500 m"}
 
 
+
+@lru_cache(maxsize=256)
+def _location(lat: float, lon: float) -> dict:
+    return location_features(lat, lon)
+
+
 class Valuer:
     def __init__(self):
         self.meta = json.loads((MODEL_DIR / "meta.json").read_text(encoding="utf-8"))
@@ -82,7 +92,8 @@ class Valuer:
         i = int(np.argmin(d))
         return self.all_ref.iloc[i].to_dict(), float(d[i])
 
-    def _comps(self, ref: pd.DataFrame, lat, lon, ptype, area, n=8) -> list[dict]:
+    def _comps(self, ref: pd.DataFrame, lat, lon, ptype, area, mid, n=8) -> list[dict]:
+        """The most similar ads. `adjusted` = what the ad would ask if it had this size, location and year."""
         r = ref[ref["property_type"] == ptype].copy()
         if r.empty:
             return []
@@ -93,8 +104,10 @@ class Valuer:
             r["score"] = (np.log(r["area"]) - np.log(area)).abs() + r["dist_km"] / 10
             r = r.sort_values("score")
         cols = ["property_type", "price", "ppm2", "area", "land_area", "building_area", "bedrooms",
-                "district", "city", "dist_km", "posted_year", "url"]
-        out = r.head(n)[cols].replace({np.nan: None}).to_dict("records")
+                "district", "subdistrict", "city", "dist_km", "posted_year", "url", "certificate", "x_condition", "x_road_access",
+                "geo_precision", "adjusted"]
+        r["adjusted"] = r["price"] / np.exp(r["cv_log"]) * mid if "cv_log" in r else np.nan
+        out = r.head(n).reindex(columns=cols).astype(object).replace({np.nan: None}).to_dict("records")
         return out
 
     def valuate(self, *, lat: float, lon: float, listing_type: str, property_type: str,
@@ -109,7 +122,7 @@ class Valuer:
         if listing_type not in self.models:
             raise ValueError(f"model '{listing_type}' has not been trained")
         region, region_km = self._region(lat, lon)
-        loc = location_features(lat, lon)
+        loc = _location(lat, lon)
         ctx = context_features(lat, lon, region["province"], region["city"],
                                region["city_lat"], region["city_lon"])
         row = pd.DataFrame([{
@@ -146,6 +159,10 @@ class Valuer:
             "effect_pct": round(float(np.expm1(contrib[i])) * 100, 1),
         } for i in order]
 
+        report = risk_report(loc)
+        cut = risk_deduction(report)
+        after = {"low": low * (1 - cut["high"]), "mid": mid * (1 - cut["share"]), "high": high * (1 - cut["low"])}
+
         seg = self.meta["segments"][listing_type].get(property_type) or self.meta["segments"][listing_type]["all"]
         n5 = float(row["nb_n5km"].iloc[0]) if pd.notna(row["nb_n5km"].iloc[0]) else 0.0
         if region_km > FAR_KM or n5 < 3:
@@ -158,6 +175,9 @@ class Valuer:
             "listing_type": listing_type, "property_type": property_type,
             "unit": "Rp" if listing_type == "sale" else "Rp/year",
             "low": float(low), "mid": float(mid), "high": float(high),
+            "after_risk": {k: float(x) for k, x in after.items()},   # low/high also carry the uncertainty of the deduction
+            "risk_deduction": cut, "risks": report,
+            "benchmarks": benchmarks(listing_type, property_type, float(mid)),
             "per_m2": float(mid / area),
             "area_basis": "building" if by_building else "land",
             "confidence": confidence,
@@ -165,13 +185,26 @@ class Valuer:
             "region": {k: region.get(k) for k in ("province", "city", "district")},
             "segment_accuracy": seg,
             "drivers": drivers,  # from the LightGBM half
-            "location": {**{k: (None if pd.isna(v) else round(float(v), 3)) for k, v in {**loc, **ctx}.items()},
+            "location": {**{k: (None if pd.isna(v) else round(float(v), 3)) for k, v in {**loc, **ctx}.items() if k not in RISK_NAMES},
                          "near_road_class": ROAD_CLASS.get(int(loc["near_road_rank"]))},
             "neighbors": {"median_ppm2": None if pd.isna(row["nb_logppm2"].iloc[0]) else float(np.exp(row["nb_logppm2"].iloc[0])),
                           "count_5km": n5},
-            "comps": self._comps(ref, lat, lon, property_type, area),
+            "comps": self._comps(ref, lat, lon, property_type, area, float(mid)),
             "basis": "asking prices (listings), not transaction prices",
         }
+
+    def assess(self, asking_price: float | None = None, years: int = 5, **given) -> dict:
+        """The two main answers: is the asking price too high, and how may the value change?"""
+        result = self.valuate(**given)
+        result["price_check"] = check_price(asking_price, result, given) if asking_price else None
+        result["outlook"] = None
+        if given["listing_type"] == "sale":
+            rent = None
+            if given["property_type"] != "land" and "rent" in self.models:     # land rents are too uncertain (57% error)
+                rent = self.valuate(**{**given, "listing_type": "rent"})["mid"]
+            result["outlook"] = outlook(given["property_type"], given["lat"], given["lon"], _location(given["lat"], given["lon"]),
+                                        result["region"], result["mid"], years, asking_price, rent)
+        return result
 
 
 @lru_cache(maxsize=1)

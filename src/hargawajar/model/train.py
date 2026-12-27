@@ -17,7 +17,8 @@ PARAMS = dict(
 )
 REF_COLS = ["url", "title", "listing_type", "property_type", "price", "ppm2", "area", "land_area",
             "building_area", "bedrooms", "province", "city", "district", "subdistrict",
-            "lat", "lon", "city_lat", "city_lon", "posted_year"]
+            "lat", "lon", "city_lat", "city_lon", "posted_year", "floors", "bathrooms", "certificate",
+            "x_condition", "x_road_access", "geo_precision", "cv_log"]
 COVERAGE = 0.8
 GNN_WEIGHT = 0.5  # plain average; cross-validation is flat between 0.4 and 0.6
 SYNTHETIC_WEIGHT = 0.3  # weight of a reference (ZNT) row relative to one listing
@@ -91,9 +92,12 @@ def train(fresh: bool = False):
         for q in QUANTILES:
             _fit(X, np.log(full["price"]), q, _weights(full)).booster_.save_model(
                 str(MODEL_DIR / f"{lt}_q{int(q * 100)}.txt"))
+        df["cv_log"] = mix["random"][:, 1]      # what the model said without having seen the ad itself
         df[[c for c in REF_COLS if c in df]].to_parquet(MODEL_DIR / f"{lt}_ref.parquet", index=False)
 
     yield f"training the GNN on {len(data)} listings + {len(znt)} ZNT zones"
     GNN().fit(both).save(MODEL_DIR / "gnn.pt")
     (MODEL_DIR / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    from ..outlook import build
+    yield build()
     yield f"model saved to {MODEL_DIR}"

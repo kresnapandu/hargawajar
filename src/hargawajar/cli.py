@@ -84,6 +84,16 @@ def serve(host: str = "127.0.0.1", port: int = 8000):
     """Run the map web app."""
     import uvicorn
 
+    import threading
+
+    def warm_up():             # the first estimate loads maps and models (~20 s); do that before anyone asks
+        try:
+            from .model.predict import get_valuer
+            get_valuer().assess(lat=-6.2, lon=106.82, listing_type="sale", property_type="house", land_area=100, building_area=80)
+        except Exception as e:
+            typer.echo(f"model not ready: {e}")
+
+    threading.Thread(target=warm_up, daemon=True).start()
     uvicorn.run("hargawajar.api:app", host=host, port=port)
 
 

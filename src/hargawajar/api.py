@@ -37,6 +37,8 @@ class Query(BaseModel):
     leasehold: bool = False
     year_built: int | None = Field(default=None, ge=1900, le=2030)
     frontage_m: float | None = Field(default=None, gt=0, le=200)
+    asking_price: float | None = Field(default=None, gt=0, le=1e14)   # per year for rent
+    years: int = Field(default=5, ge=1, le=10)
     explain: bool = True
 
 
@@ -67,7 +69,7 @@ def valuate(q: Query):
     args = q.model_dump(exclude={"explain"})
     args = {k: (v or None) if isinstance(v, str) else v for k, v in args.items()}
     try:
-        result = valuer.valuate(**args)
+        result = valuer.assess(**args)
     except ValueError as e:
         raise HTTPException(422, str(e))
     result["input"] = args

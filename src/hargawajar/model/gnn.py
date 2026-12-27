@@ -3,7 +3,7 @@
 Nodes   : sale + rental listings, and Jakarta ZNT zones (neighbours only, never scored).
 Edges   : the K_SAME nearest neighbours in the same segment (transaction x property type) and
           K_OTHER from other segments. Edge attributes: distance, log-area difference, year
-          difference, neighbour segment.
+          difference, same estate or building, neighbour segment.
 Layers  : (1) feature messages from neighbours of neighbours, without prices; (2) price
           attention: the target node reads its neighbours' price/m2; (3) output = attention
           average of prices + a correction.
@@ -28,12 +28,19 @@ CATS = [c for c in CATEGORICAL if c != "source_kind"] + ["listing_type"]
 NUMS = [c for c in NUMERIC if c not in NB_FEATURES]
 LOG_COLS = {"land_area", "building_area", "electricity", "pop_density", "pop_density_area", "min_wage",
             "dist_city_center_km", "znt_point", "znt_area_med", "bldg_count_1km"}
-N_EDGE = 5
+N_EDGE = 6
 
 
 def segment(df: pd.DataFrame) -> np.ndarray:
     s = df["listing_type"].astype(str) + "/" + df["property_type"].astype(str)
     return np.where(df["source"].to_numpy() == "znt", "znt", s) if "source" in df else s.to_numpy()
+
+
+def _place(df: pd.DataFrame) -> np.ndarray:
+    """City and estate of each row; empty when the estate is not known."""
+    if "place_key" not in df:
+        return np.full(len(df), "", dtype=object)
+    return np.where(df["place_key"].notna(), df["city"].astype(str) + "|" + df["place_key"].astype(str), "").astype(object)
 
 
 class Encoder:
@@ -156,6 +163,7 @@ class GNN:
     # --- graph ------------------------------------------------------------
     def _set_ref(self, ref: pd.DataFrame):
         self.ref_pos = ref[[c for c in ("source", "listing_type", "property_type", "lat", "lon") if c in ref]].copy()
+        self.place_ref = _place(ref)
         self.num, self.cat = self.enc.transform(ref)
         self.y_ref = torch.tensor(self.enc.y(ref))
         self.meta_ref = self._meta(ref)
@@ -166,12 +174,13 @@ class GNN:
         year = pd.to_numeric(df["posted_year"], errors="coerce").fillna(2025).to_numpy(float)
         return np.stack([np.log(df["area"].to_numpy(float)), year], 1).astype(np.float32)
 
-    def _edges(self, idx, dist, meta_q, seg_q):
+    def _edges(self, idx, dist, meta_q, place_q):
         j = np.maximum(idx, 0)
         da = self.meta_ref[j, 0] - meta_q[:, None, 0]
         e = np.stack([np.log1p(np.where(np.isinf(dist), 0, dist)), np.exp(-np.where(np.isinf(dist), 99, dist)),
                       np.clip(da, -4, 4), np.abs(np.clip(da, -4, 4)),
-                      np.clip(self.meta_ref[j, 1] - meta_q[:, None, 1], -6, 6) / 3], -1)
+                      np.clip(self.meta_ref[j, 1] - meta_q[:, None, 1], -6, 6) / 3,
+                      (idx >= 0) & (place_q[:, None] != "") & (self.place_ref[j] == place_q[:, None])], -1)
         return torch.tensor(e, dtype=torch.float32)
 
     def _batch(self, num, cat, idx, edge, rows):
@@ -198,7 +207,7 @@ class GNN:
         self._set_ref(ref)
         idx, dist = knn(ref, ref, same=True)
         self.idx2 = torch.tensor(idx[:, :K_HOP2])
-        edge = self._edges(idx, dist, self.meta_ref, None)
+        edge = self._edges(idx, dist, self.meta_ref, self.place_ref)
         idx = torch.tensor(idx)
         self.net = self._new_net()
 
@@ -246,12 +255,12 @@ class GNN:
         query = query.reset_index(drop=True)
         idx, dist = knn(self.ref_pos, query, same=False)
         num, cat = self.enc.transform(query)
-        z = self._forward_all(num, cat, torch.tensor(idx), self._edges(idx, dist, self._meta(query), None))
+        z = self._forward_all(num, cat, torch.tensor(idx), self._edges(idx, dist, self._meta(query), _place(query)))
         med, std = self.enc.seg_stats(query)
         return z * std[:, None] + med[:, None] + np.log(query["area"].to_numpy(float))[:, None]
 
     # --- save/load -----------------------------------------------------
-    STATE = ("enc", "ref_pos", "num", "cat", "y_ref", "meta_ref", "seg_ref", "idx2")
+    STATE = ("enc", "ref_pos", "place_ref", "num", "cat", "y_ref", "meta_ref", "seg_ref", "idx2")
 
     def save(self, path):
         torch.save({"net": self.net.state_dict(), **{k: getattr(self, k) for k in self.STATE}}, path)

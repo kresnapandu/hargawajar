@@ -44,7 +44,7 @@ def test_gnn_learns_and_never_sees_its_own_price(tmp_path):
     assert np.allclose(p, GNN.load(tmp_path / "gnn.pt").predict_log_price(te), atol=1e-4)
 
     idx, dist = knn(tr, tr, same=True)
-    edge, ix = g._edges(idx, dist, g.meta_ref, None), torch.tensor(idx)
+    edge, ix = g._edges(idx, dist, g.meta_ref, g.place_ref), torch.tensor(idx)
     before = g._forward_all(g.num, g.cat, ix, edge)[7]
     g.y_ref[7] += 25
     assert np.allclose(before, g._forward_all(g.num, g.cat, ix, edge)[7])

@@ -20,24 +20,24 @@
 <line x1="790.0" y1="118.0" x2="790.0" y2="284.0" stroke="#e6e6e6" stroke-width="1.0" />
 <text x="790.0" y="304.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >100%</text>
 <text x="138.0" y="143.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >House</text>
-<path d="M150.0,122.0h510.9q4,0 4,4v7.0q0,4 -4,4h-510.9z" fill="#257de0" />
-<text x="687.6" y="134.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >80%</text>
-<path d="M150.0,139.0h513.6q4,0 4,4v7.0q0,4 -4,4h-513.6z" fill="#f47230" />
-<text x="687.6" y="151.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >81%</text>
+<path d="M150.0,122.0h511.3q4,0 4,4v7.0q0,4 -4,4h-511.3z" fill="#257de0" />
+<text x="687.6" y="134.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >81%</text>
+<path d="M150.0,139.0h509.7q4,0 4,4v7.0q0,4 -4,4h-509.7z" fill="#f47230" />
+<text x="687.6" y="151.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >80%</text>
 <text x="138.0" y="184.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Apartment</text>
-<path d="M150.0,163.0h517.5q4,0 4,4v7.0q0,4 -4,4h-517.5z" fill="#257de0" />
+<path d="M150.0,163.0h516.6q4,0 4,4v7.0q0,4 -4,4h-516.6z" fill="#257de0" />
 <text x="687.6" y="175.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >81%</text>
-<path d="M150.0,180.0h490.7q4,0 4,4v7.0q0,4 -4,4h-490.7z" fill="#f47230" />
+<path d="M150.0,180.0h490.4q4,0 4,4v7.0q0,4 -4,4h-490.4z" fill="#f47230" />
 <text x="687.6" y="192.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >77%</text>
 <text x="138.0" y="225.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Shophouse</text>
-<path d="M150.0,204.0h499.8q4,0 4,4v7.0q0,4 -4,4h-499.8z" fill="#257de0" />
+<path d="M150.0,204.0h499.3q4,0 4,4v7.0q0,4 -4,4h-499.3z" fill="#257de0" />
 <text x="687.6" y="216.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >79%</text>
-<path d="M150.0,221.0h497.9q4,0 4,4v7.0q0,4 -4,4h-497.9z" fill="#f47230" />
-<text x="687.6" y="233.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >78%</text>
+<path d="M150.0,221.0h500.1q4,0 4,4v7.0q0,4 -4,4h-500.1z" fill="#f47230" />
+<text x="687.6" y="233.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >79%</text>
 <text x="138.0" y="266.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Land</text>
-<path d="M150.0,245.0h501.5q4,0 4,4v7.0q0,4 -4,4h-501.5z" fill="#257de0" />
+<path d="M150.0,245.0h502.4q4,0 4,4v7.0q0,4 -4,4h-502.4z" fill="#257de0" />
 <text x="687.6" y="257.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >79%</text>
-<path d="M150.0,262.0h491.1q4,0 4,4v7.0q0,4 -4,4h-491.1z" fill="#f47230" />
+<path d="M150.0,262.0h489.6q4,0 4,4v7.0q0,4 -4,4h-489.6z" fill="#f47230" />
 <text x="687.6" y="274.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >77%</text>
 <line x1="662.0" y1="112.0" x2="662.0" y2="284.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="662.0" y="106.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >target 80%</text>

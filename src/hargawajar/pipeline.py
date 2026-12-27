@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 
 from . import db
+from .adtext import add_flags, fix_unit_prices, place_keys
 from .clean import clean, normalize_labels
 from .config import CACHE, FEATURES_PARQUET
 from .geo import features as geo
@@ -14,6 +15,7 @@ from .attributes import defaults_for_rows, merge_extracted
 from .rules import load as load_extracted  # keyword rules; Claude results override if present
 from .geo.history import history_features
 from .geo.risk import risk_features, risk_table
+from .geo.names import refine as refine_to_name
 from .geo.villages import refine as refine_to_village
 from .geo.socio import socio_features
 from .geo.worldpop import density
@@ -132,6 +134,9 @@ def build_features(log=print) -> pd.DataFrame:
     with db.session() as con:
         raw = pd.read_sql_query("SELECT * FROM listings", con)
     raw = normalize_labels(pd.concat([raw, load_extra(log)], ignore_index=True))
+    raw, fixed = fix_unit_prices(raw)
+    log(f"land prices quoted per m2 or per are, corrected: {fixed}")
+    raw = add_flags(raw)
     raw, xstats = merge_extracted(raw, load_extracted())
     log(f"description attributes: {xstats}")
     df, stats = clean(raw)
@@ -141,6 +146,10 @@ def build_features(log=print) -> pd.DataFrame:
     log(f"cross-portal duplicates dropped: {n - len(df)}")
     df, moved = refine_to_village(df)
     log(f"listings moved to their village point: {moved} of {len(df)}")
+    df, named = refine_to_name(df)
+    log(f"listings moved to the estate, street or village they name: {named}")
+    df["place_key"] = place_keys(df)
+    log(f"ads with a recognised estate or building name: {int(df['place_key'].notna().sum())}")
     df = fill_city_centers(df)
     znt = znt_training_rows(df)
     log(f"Jakarta ZNT training rows: {len(znt)}")

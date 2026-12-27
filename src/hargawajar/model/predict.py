@@ -10,8 +10,11 @@ import numpy as np
 import pandas as pd
 
 from ..config import MODEL_DIR
+from ..adtext import match_place
 from ..attributes import for_prediction
 from ..benchmarks import benchmarks
+from ..buyrent import report as buy_or_rent
+from ..geo.projects import near as projects_near
 from ..geo.osm import haversine_km
 from ..outlook import outlook
 from ..pricecheck import check_price
@@ -47,7 +50,9 @@ LABELS = {
     "x_road_access": "road access", "x_road_width_m": "road width", "x_condition": "building condition",
     "x_usage": "usage", "x_building_age": "building age", "x_corner_lot": "corner lot",
     "x_frontage_m": "frontage", "x_distressed": "distressed seller", "x_in_cluster": "in a gated cluster",
-    "x_pool": "private pool", "x_leasehold": "leasehold",
+    "x_pool": "private pool", "x_leasehold": "leasehold", "x_farmland": "farmland", "x_premium": "premium finish",
+    "x_beachfront": "beachfront", "x_subsidised": "subsidised housing",
+    "name_logppm2": "price/m² in the same estate or building", "name_n": "ads in the same estate or building",
     "rwi": "relative wealth index", "ntl_2024": "night lights (economic activity)",
     "ntl_growth_2014_2024": "night light growth 2014-2024",
     "settled_share_1985": "share built up by 1985", "settled_share_2000": "share built up by 2000",
@@ -86,6 +91,17 @@ class Valuer:
             self.gnn = GNN.load(MODEL_DIR / "gnn.pt")
         self.all_ref = pd.concat(self.ref.values(), ignore_index=True)
 
+    def predict_rows(self, rows: pd.DataFrame, listing_type: str, X: pd.DataFrame | None = None) -> np.ndarray:
+        """Low, middle and high price of each row (all features and `area` filled in)."""
+        X = design(rows, self.meta["categories"])[FEATURES] if X is None else X
+        logs = np.column_stack([self.models[listing_type][q].predict(X) for q in QUANTILES])
+        if self.gnn_weight:
+            g = self.gnn.predict_log_price(rows.assign(listing_type=listing_type).reset_index(drop=True))
+            logs = (1 - self.gnn_weight) * logs + self.gnn_weight * g
+        logs = np.sort(logs, axis=1)
+        widen = self.meta["conformal"].get(listing_type, 0.0)
+        return np.exp(logs + np.array([-widen, 0.0, widen]))
+
     def _region(self, lat: float, lon: float) -> tuple[dict, float]:
         """Province/city come from the nearest listing (no external geocoding service)."""
         d = haversine_km(lat, lon, self.all_ref["lat"].to_numpy(), self.all_ref["lon"].to_numpy())
@@ -118,38 +134,41 @@ class Valuer:
                 road_access: str | None = None, condition: str | None = None,
                 usage: str | None = None, corner_lot: bool = False, in_cluster: bool = False,
                 pool: bool = False, leasehold: bool = False, year_built: int | None = None,
-                frontage_m: float | None = None) -> dict:
+                frontage_m: float | None = None, farmland: bool = False, premium: bool = False,
+                beachfront: bool = False, subsidised: bool = False, estate: str | None = None) -> dict:
         if listing_type not in self.models:
             raise ValueError(f"model '{listing_type}' has not been trained")
         region, region_km = self._region(lat, lon)
         loc = _location(lat, lon)
         ctx = context_features(lat, lon, region["province"], region["city"],
                                region["city_lat"], region["city_lon"])
+        ref = self.ref[listing_type]
+        place = None
+        if estate and "place_key" in ref:
+            # The estate may lie across a city border from the nearest ad, so look at every ad within 10 km.
+            near = ref[ref["place_key"].notna() & (haversine_km(lat, lon, ref["lat"].to_numpy(), ref["lon"].to_numpy()) <= 10)]
+            place = match_place(estate, set(near["place_key"]))
+            if place:
+                region = {**region, "city": near.loc[near["place_key"] == place, "city"].mode()[0]}
         row = pd.DataFrame([{
-            "lat": lat, "lon": lon, "property_type": property_type, "land_area": land_area,
+            "city": region["city"], "place_key": place, "lat": lat, "lon": lon, "property_type": property_type, "land_area": land_area,
             "building_area": building_area, "bedrooms": bedrooms, "bathrooms": bathrooms,
             "floors": floors, "certificate": certificate, "furnishing": furnishing,
             "electricity": electricity, "province": region["province"],
             "posted_year": datetime.now().year, **loc, **ctx,
             **for_prediction(road_access, condition, usage, corner_lot, in_cluster, pool, leasehold,
-                             year_built, frontage_m),
+                             year_built, frontage_m, farmland=farmland, premium=premium,
+                             beachfront=beachfront, subsidised=subsidised),
         }])
-        ref = self.ref[listing_type]
         row[NB_FEATURES] = neighbor_features(ref, row, leave_one_out=False)
         X = design(row, self.meta["categories"])[FEATURES]
 
         models = self.models[listing_type]
-        logs = np.array([float(models[q].predict(X)[0]) for q in QUANTILES])
         by_building = property_type in ("apartment", "shophouse")
         area = (building_area or land_area) if by_building else (land_area or building_area)
         if not area:
             raise ValueError("enter the land area or the building area")
-        if self.gnn_weight:
-            g = self.gnn.predict_log_price(row.assign(listing_type=listing_type, area=float(area)))[0]
-            logs = (1 - self.gnn_weight) * logs + self.gnn_weight * g
-        logs = np.sort(logs)
-        widen = self.meta["conformal"].get(listing_type, 0.0)
-        low, mid, high = np.exp(logs[0] - widen), np.exp(logs[1]), np.exp(logs[2] + widen)
+        low, mid, high = self.predict_rows(row.assign(area=float(area)), listing_type, X)[0]
 
         contrib = models[0.5].predict(X, pred_contrib=True)[0][:-1]
         order = np.argsort(-np.abs(contrib))[:8]
@@ -189,6 +208,9 @@ class Valuer:
                          "near_road_class": ROAD_CLASS.get(int(loc["near_road_rank"]))},
             "neighbors": {"median_ppm2": None if pd.isna(row["nb_logppm2"].iloc[0]) else float(np.exp(row["nb_logppm2"].iloc[0])),
                           "count_5km": n5},
+            "estate": {"name": place, "ads": int(row["name_n"].iloc[0]),
+                       "median_ppm2": None if pd.isna(row["name_logppm2"].iloc[0]) else float(np.exp(row["name_logppm2"].iloc[0]))} if place else None,
+            "projects": projects_near(lat, lon),
             "comps": self._comps(ref, lat, lon, property_type, area, float(mid)),
             "basis": "asking prices (listings), not transaction prices",
         }
@@ -204,6 +226,9 @@ class Valuer:
                 rent = self.valuate(**{**given, "listing_type": "rent"})["mid"]
             result["outlook"] = outlook(given["property_type"], given["lat"], given["lon"], _location(given["lat"], given["lon"]),
                                         result["region"], result["mid"], years, asking_price, rent)
+            o = result["outlook"]
+            if o and rent and not given.get("leasehold"):
+                result["buy_or_rent"] = buy_or_rent(o["paid"], rent, (o["rate_low"], o["rate"], o["rate_high"]), years, o["start"])
         return result
 
 

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity map — Fair Price Indonesia</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --paper: #f4f0e6; --card: #fbf9f3; --ink: #17302b; --muted: #5d6f69; --line: #d8d1bf; --accent: #b4532a; --teal: #1f5c52; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); display: grid; grid-template-columns: minmax(340px, 430px) 1fr; }
+  aside { overflow-y: auto; height: 100vh; padding: 22px 22px 40px; border-right: 1px solid var(--line); }
+  #map { height: 100vh; }
+  h1 { font: 600 26px/1.1 Georgia, "Times New Roman", serif; margin: 0 0 4px; } h1 span { color: var(--accent); }
+  h2 { font-size: 15px; margin: 20px 0 6px; }
+  a { color: var(--teal); }
+  .sub { color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
+  select { width: 100%; padding: 8px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: inherit; font: inherit; }
+  .check { display: flex; gap: 7px; align-items: center; margin-top: 12px; font-size: 13.5px; color: inherit; cursor: pointer; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 10px; text-align: left; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; cursor: pointer; }
+  li button:hover, li button:focus-visible { background: var(--card); }
+  li b { font-weight: 600; } li .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; } li .sub { grid-column: 1 / -1; }
+  .legend { background: var(--card); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); font-size: 12px; color: var(--ink); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid #17302b55; }
+  .note { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; font-size: 13px; margin: 14px 0; }
+  @media (max-width: 800px) { body { grid-template-columns: 1fr; } #map { height: 45vh; order: -1; } aside { height: auto; border-right: 0; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Opportunity <span>map</span></h1>
+  <div class="sub">The same property valued in every district, so places can be compared fairly. <a href="/">Check one property instead</a></div>
+  <div class="grid">
+    <div><label for="type">Property type</label><select id="type"><option value="house">House</option><option value="apartment">Apartment</option><option value="shophouse">Shophouse</option><option value="land">Land</option></select></div>
+    <div><label for="metric">Colour and sort by</label><select id="metric"><option value="total">Growth + rent per year</option><option value="growth">Price growth per year</option><option value="rent_yield">Rent per year, share of price</option><option value="price">Price (cheapest first)</option></select></div>
+    <div><label for="budget">Budget</label><select id="budget"><option value="">Any</option><option value="3e8">Up to Rp 300 million</option><option value="5e8">Up to Rp 500 million</option><option value="1e9">Up to Rp 1 billion</option><option value="2e9">Up to Rp 2 billion</option><option value="5e9">Up to Rp 5 billion</option></select></div>
+    <div><label for="ads">Evidence</label><select id="ads"><option value="5">At least 5 ads</option><option value="15" selected>At least 15 ads</option><option value="40">At least 40 ads</option></select></div>
+  </div>
+  <label class="check"><input type="checkbox" id="safe" checked> Hide places with a flood or other serious hazard</label>
+  <div class="sub" id="about" style="margin-top:12px"></div>
+  <div class="note" id="note"></div>
+  <h2 id="count" aria-live="polite"></h2>
+  <ol id="list"></ol>
+</aside>
+<div id="map" aria-label="Map of districts"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const rp = v => v >= 1e9 ? "Rp " + (v / 1e9).toLocaleString("en-US", {maximumFractionDigits: 2}) + " billion" : "Rp " + Math.round(v / 1e6).toLocaleString("en-US") + " million";
+const pc = v => v == null ? "–" : (v * 100).toFixed(1).replace("-", "−") + "%";
+const RAMP = ["#d3e5dd", "#9cc5b7", "#62a08f", "#357a6a", "#174a41"];      // one hue, light to dark
+const DIRECTION = {Selatan: "South", Utara: "North", Barat: "West", Timur: "East", Pusat: "Central", Tengah: "Central", Tenggara: "Southeast"};
+function cityName(s) {
+  const m = s.match(/^(Kota|Kab\.?|Kabupaten)\s+(.*)$/);
+  const name = (m ? m[2] : s).replace(/^(.*) (Selatan|Utara|Barat|Timur|Pusat|Tengah|Tenggara)$/, (_, n, d) => DIRECTION[d] + " " + n);
+  return m ? name + (m[1] === "Kota" ? " City" : " Regency") : name;
+}
+const map = L.map("map", {preferCanvas: true}).setView([-6.6, 109], 7);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap contributors"}).addTo(map);
+const layer = L.layerGroup().addTo(map), legend = L.control({position: "bottomright"});
+legend.onAdd = () => { legend.box = L.DomUtil.create("div", "legend"); return legend.box; };
+legend.addTo(map);
+
+let data = {places: []}, asked = 0;
+async function loadType() {
+  const mine = ++asked;
+  $("metric").querySelectorAll("option").forEach(o => o.disabled = $("type").value === "land" && ["total", "rent_yield"].includes(o.value));
+  if ($("metric").selectedOptions[0].disabled) $("metric").value = "growth";
+  try {
+    const r = await fetch("/api/opportunity/" + $("type").value);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail);
+    if (mine !== asked) return;
+    data = d;
+    data.places.forEach(p => { p.total = p.rent_yield == null ? null : p.growth + p.rent_yield; });
+    draw();
+  } catch (e) { $("count").textContent = e.message || "The map data could not be loaded."; }
+}
+function facts(p) {
+  return `${rp(p.price)} · growth ${pc(p.growth)}` + (p.rent_yield == null ? "" : ` · rent ${pc(p.rent_yield)}`) + ` · ${p.ads} ads` + (p.risk ? ` · hazard: ${p.risk_why.toLowerCase()}` : "");
+}
+function draw() {
+  const m = $("metric").value, budget = Number($("budget").value) || Infinity, min = Number($("ads").value), show = v => m === "price" ? rp(v) : pc(v);
+  const rows = data.places.filter(p => p[m] != null && p.price <= budget && p.ads >= min && !($("safe").checked && p.risk > 0));
+  rows.sort((a, b) => m === "price" ? a.price - b.price : b[m] - a[m]);
+  const v = rows.map(p => p[m]).sort((a, b) => a - b), cuts = [.2, .4, .6, .8].map(q => v[Math.floor(q * (v.length - 1))]);
+  layer.clearLayers();
+  for (const p of rows.slice().reverse()) {
+    const c = L.circleMarker([p.lat, p.lon], {radius: 7, weight: 1, color: "#17302b", opacity: .5, fillOpacity: .9, fillColor: RAMP[cuts.filter(x => p[m] > x).length]});
+    const box = document.createElement("div"), h = document.createElement("b"), t = document.createElement("div"), a = document.createElement("a");
+    h.textContent = `${p.district}, ${cityName(p.city)}`; t.textContent = facts(p);
+    a.textContent = "Check a property here"; a.href = `/?lat=${p.lat}&lon=${p.lon}&type=${$("type").value}`;
+    box.append(h, t, a); c.bindPopup(box); c.bindTooltip(`${p.district}: ${show(p[m])}`); c.addTo(layer); p.marker = c;
+  }
+  legend.box.replaceChildren(...(rows.length < 5 ? [] : RAMP.map((col, i) => {
+    const d = document.createElement("div"), k = document.createElement("i"); k.style.background = col;
+    d.append(k, i === 0 ? "up to " + show(cuts[0]) : i === 4 ? "above " + show(cuts[3]) : show(cuts[i - 1]) + " to " + show(cuts[i])); return d;
+  })));
+  $("count").textContent = rows.length ? `Top ${Math.min(15, rows.length)} of ${rows.length} districts` : "No district matches these filters.";
+  $("list").replaceChildren(...rows.slice(0, 15).map((p, i) => {
+    const li = document.createElement("li"), b = document.createElement("button"), n = document.createElement("b"), x = document.createElement("span"), s = document.createElement("span");
+    n.textContent = `${i + 1}. ${p.district}, ${cityName(p.city)}`; x.className = "v"; x.textContent = show(p[m]); s.className = "sub"; s.textContent = facts(p);
+    b.append(n, x, s); b.onclick = () => { map.setView([p.lat, p.lon], 12); p.marker.openPopup(); }; li.append(b); return li;
+  }));
+  $("about").textContent = `Valued everywhere: ${data.about}. Prices are asking prices. Rent is before costs and empty months.`;
+  $("note").textContent = `Growth is a rough projection: the true figure is likely within ±${(data.growth_range * 100).toFixed(1)} points, more than most differences between districts. ` +
+    (data.growth_clear ? "For this type, past ads did rise faster in fast-developing areas." : "For this type, past ads do not clearly show faster growth in fast-developing areas.") + " Use the list to choose where to look, not what to buy.";
+}
+$("type").onchange = loadType;
+for (const id of ["metric", "budget", "ads", "safe"]) $(id).onchange = draw;
+loadType();
+</script>
+</body>
+</html>

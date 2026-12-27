@@ -17,25 +17,25 @@
 <line x1="410.0" y1="142.0" x2="410.0" y2="326.0" stroke="#e6e6e6" stroke-width="1.0" />
 <text x="410.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >60%</text>
 <text x="120.0" y="170.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >House</text>
-<path d="M130.0,148.0h93.0q4,0 4,4v8.0q0,4 -4,4h-93.0z" fill="#257de0" />
-<text x="234.0" y="160.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >21%</text>
-<path d="M130.0,166.0h106.3q4,0 4,4v8.0q0,4 -4,4h-106.3z" fill="#f47230" />
-<text x="247.3" y="178.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >24%</text>
+<path d="M130.0,148.0h91.0q4,0 4,4v8.0q0,4 -4,4h-91.0z" fill="#257de0" />
+<text x="232.0" y="160.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >20%</text>
+<path d="M130.0,166.0h106.8q4,0 4,4v8.0q0,4 -4,4h-106.8z" fill="#f47230" />
+<text x="247.8" y="178.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >24%</text>
 <text x="120.0" y="215.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Apartment</text>
-<path d="M130.0,193.0h99.3q4,0 4,4v8.0q0,4 -4,4h-99.3z" fill="#257de0" />
-<text x="240.3" y="205.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >22%</text>
-<path d="M130.0,211.0h128.4q4,0 4,4v8.0q0,4 -4,4h-128.4z" fill="#f47230" />
-<text x="269.4" y="223.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >28%</text>
+<path d="M130.0,193.0h86.4q4,0 4,4v8.0q0,4 -4,4h-86.4z" fill="#257de0" />
+<text x="227.4" y="205.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >19%</text>
+<path d="M130.0,211.0h123.5q4,0 4,4v8.0q0,4 -4,4h-123.5z" fill="#f47230" />
+<text x="264.5" y="223.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >27%</text>
 <text x="120.0" y="260.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Shophouse</text>
-<path d="M130.0,238.0h130.7q4,0 4,4v8.0q0,4 -4,4h-130.7z" fill="#257de0" />
-<text x="271.7" y="250.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >29%</text>
-<path d="M130.0,256.0h142.1q4,0 4,4v8.0q0,4 -4,4h-142.1z" fill="#f47230" />
-<text x="283.1" y="268.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >31%</text>
+<path d="M130.0,238.0h130.2q4,0 4,4v8.0q0,4 -4,4h-130.2z" fill="#257de0" />
+<text x="271.2" y="250.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >29%</text>
+<path d="M130.0,256.0h141.2q4,0 4,4v8.0q0,4 -4,4h-141.2z" fill="#f47230" />
+<text x="282.2" y="268.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >31%</text>
 <text x="120.0" y="305.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Land</text>
-<path d="M130.0,283.0h170.2q4,0 4,4v8.0q0,4 -4,4h-170.2z" fill="#257de0" />
-<text x="311.2" y="295.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >37%</text>
-<path d="M130.0,301.0h195.7q4,0 4,4v8.0q0,4 -4,4h-195.7z" fill="#f47230" />
-<text x="336.7" y="313.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >43%</text>
+<path d="M130.0,283.0h166.2q4,0 4,4v8.0q0,4 -4,4h-166.2z" fill="#257de0" />
+<text x="307.2" y="295.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >36%</text>
+<path d="M130.0,301.0h189.8q4,0 4,4v8.0q0,4 -4,4h-189.8z" fill="#f47230" />
+<text x="330.8" y="313.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >42%</text>
 <text x="576.0" y="130.0" font-size="14.5" fill="#191919" text-anchor="start" font-weight="600" >For rent</text>
 <line x1="576.0" y1="142.0" x2="576.0" y2="326.0" stroke="#e6e6e6" stroke-width="1.0" />
 <text x="576.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >0%</text>
@@ -46,23 +46,23 @@
 <line x1="856.0" y1="142.0" x2="856.0" y2="326.0" stroke="#e6e6e6" stroke-width="1.0" />
 <text x="856.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >60%</text>
 <text x="566.0" y="170.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >House</text>
-<path d="M576.0,148.0h93.2q4,0 4,4v8.0q0,4 -4,4h-93.2z" fill="#257de0" />
-<text x="680.2" y="160.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >21%</text>
-<path d="M576.0,166.0h104.3q4,0 4,4v8.0q0,4 -4,4h-104.3z" fill="#f47230" />
-<text x="691.3" y="178.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >23%</text>
+<path d="M576.0,148.0h92.0q4,0 4,4v8.0q0,4 -4,4h-92.0z" fill="#257de0" />
+<text x="679.0" y="160.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >21%</text>
+<path d="M576.0,166.0h102.4q4,0 4,4v8.0q0,4 -4,4h-102.4z" fill="#f47230" />
+<text x="689.4" y="178.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >23%</text>
 <text x="566.0" y="215.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Apartment</text>
-<path d="M576.0,193.0h79.7q4,0 4,4v8.0q0,4 -4,4h-79.7z" fill="#257de0" />
-<text x="666.7" y="205.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >18%</text>
-<path d="M576.0,211.0h111.2q4,0 4,4v8.0q0,4 -4,4h-111.2z" fill="#f47230" />
-<text x="698.2" y="223.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >25%</text>
+<path d="M576.0,193.0h76.5q4,0 4,4v8.0q0,4 -4,4h-76.5z" fill="#257de0" />
+<text x="663.5" y="205.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >17%</text>
+<path d="M576.0,211.0h104.0q4,0 4,4v8.0q0,4 -4,4h-104.0z" fill="#f47230" />
+<text x="691.0" y="223.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >23%</text>
 <text x="566.0" y="260.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Shophouse</text>
-<path d="M576.0,238.0h117.0q4,0 4,4v8.0q0,4 -4,4h-117.0z" fill="#257de0" />
-<text x="704.0" y="250.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >26%</text>
-<path d="M576.0,256.0h129.3q4,0 4,4v8.0q0,4 -4,4h-129.3z" fill="#f47230" />
-<text x="716.3" y="268.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >29%</text>
+<path d="M576.0,238.0h115.7q4,0 4,4v8.0q0,4 -4,4h-115.7z" fill="#257de0" />
+<text x="702.7" y="250.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >26%</text>
+<path d="M576.0,256.0h132.5q4,0 4,4v8.0q0,4 -4,4h-132.5z" fill="#f47230" />
+<text x="719.5" y="268.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >29%</text>
 <text x="566.0" y="305.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400" >Land</text>
-<path d="M576.0,283.0h260.9q4,0 4,4v8.0q0,4 -4,4h-260.9z" fill="#257de0" />
-<text x="847.9" y="295.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >57%</text>
-<path d="M576.0,301.0h270.4q4,0 4,4v8.0q0,4 -4,4h-270.4z" fill="#f47230" />
-<text x="857.4" y="313.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >59%</text>
+<path d="M576.0,283.0h249.2q4,0 4,4v8.0q0,4 -4,4h-249.2z" fill="#257de0" />
+<text x="836.2" y="295.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >54%</text>
+<path d="M576.0,301.0h274.9q4,0 4,4v8.0q0,4 -4,4h-274.9z" fill="#f47230" />
+<text x="861.9" y="313.5" font-size="12" fill="#191919" text-anchor="start" font-weight="400" >60%</text>
 </svg>

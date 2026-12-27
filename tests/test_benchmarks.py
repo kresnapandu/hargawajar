@@ -6,7 +6,7 @@ from hargawajar.explain import template
 
 def test_house_prices_follow_the_estimate():
     b = benchmarks("sale", "house", 1e9)
-    assert b["direct_sale"]["mid"] == pytest.approx(0.88e9) and b["auction"]["mid"] == pytest.approx(0.38e9)
+    assert b["direct_sale"]["mid"] == pytest.approx(0.85e9) and b["auction"]["mid"] == pytest.approx(0.39e9)
     for x in b.values():
         assert x["low"] < x["mid"] < x["high"]
 

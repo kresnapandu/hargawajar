@@ -7,10 +7,10 @@ from __future__ import annotations
 
 MIN_ASSETS = 15                       # fewer than this: say so instead of showing a price
 # type: (properties, lower quartile, median, upper quartile)
-DIRECT = {"house": (49, 0.56, 0.88, 1.08), "shophouse": (18, 0.80, 0.89, 1.02), "land": (4, 0.61, 0.77, 1.09),
+DIRECT = {"house": (49, 0.65, 0.85, 1.18), "shophouse": (18, 0.70, 0.95, 1.09), "land": (4, 0.66, 0.82, 1.24),
           "apartment": (0, None, None, None)}          # asking prices of banks selling directly: CIMB Niaga, banks on Rumah123
-AUCTION = {"house": (469, 0.24, 0.38, 0.56), "shophouse": (55, 0.22, 0.34, 0.48), "land": (59, 0.15, 0.33, 0.52),
-           "apartment": (9, 0.42, 0.51, 0.71)}         # highest bids in state auctions
+AUCTION = {"house": (467, 0.25, 0.39, 0.57), "shophouse": (55, 0.25, 0.35, 0.49), "land": (59, 0.16, 0.35, 0.59),
+           "apartment": (9, 0.43, 0.55, 0.71)}         # highest bids in state auctions
 
 
 def benchmarks(listing_type: str, property_type: str, mid: float) -> dict | None:

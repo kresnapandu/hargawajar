@@ -13,7 +13,8 @@ import pandas as pd
 
 X_CATEGORICAL = ["x_road_access", "x_condition", "x_usage"]
 X_NUMERIC = ["x_road_width_m", "x_frontage_m", "x_building_age", "x_corner_lot", "x_distressed",
-             "x_in_cluster", "x_pool", "x_leasehold"]
+             "x_in_cluster", "x_pool", "x_leasehold",
+             "x_farmland", "x_premium", "x_beachfront", "x_subsidised"]   # the last four come from adtext.py
 X_FEATURES = X_NUMERIC + X_CATEGORICAL
 NOT_STATED = "not_stated"
 
@@ -78,14 +79,16 @@ def defaults_for_rows(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     for c in X_CATEGORICAL:
         df[c] = df[c].fillna(NOT_STATED) if c in df else NOT_STATED
-    for c in ("x_corner_lot", "x_distressed", "x_in_cluster", "x_pool", "x_leasehold"):
+    for c in X_NUMERIC:
+        if c in ("x_road_width_m", "x_frontage_m", "x_building_age"):
+            continue
         df[c] = df[c].fillna(0.0) if c in df else 0.0
     return df
 
 
 def for_prediction(road_access=None, condition=None, usage=None, corner_lot=False, in_cluster=False,
                    pool=False, leasehold=False, year_built=None, frontage_m=None,
-                   road_width_m=None) -> dict:
+                   road_width_m=None, farmland=False, premium=False, beachfront=False, subsidised=False) -> dict:
     return {
         "x_road_access": road_access or NOT_STATED,
         "x_condition": condition or NOT_STATED,
@@ -93,6 +96,8 @@ def for_prediction(road_access=None, condition=None, usage=None, corner_lot=Fals
         "x_corner_lot": float(bool(corner_lot)), "x_in_cluster": float(bool(in_cluster)),
         "x_pool": float(bool(pool)), "x_leasehold": float(bool(leasehold)),
         "x_distressed": 0.0,
+        "x_farmland": float(bool(farmland)), "x_premium": float(bool(premium)),
+        "x_beachfront": float(bool(beachfront)), "x_subsidised": float(bool(subsidised)),
         "x_building_age": _age(year_built, 2026),
         "x_frontage_m": frontage_m if frontage_m else float("nan"),
         "x_road_width_m": road_width_m if road_width_m else float("nan"),

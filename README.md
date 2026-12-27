@@ -17,9 +17,9 @@ and which nearby listings it was compared with.
 
 | | |
 |---|---|
-| Training data | 42,033 cleaned listings from five portals |
-| Typical error (median) | 25.0% for sale, 23.5% for rent |
-| Best and worst segment | apartments for rent 17.9%, land for rent 56.8% |
+| Training data | 42,037 cleaned listings from five portals |
+| Typical error (median) | 24.1% for sale, 22.8% for rent |
+| Best and worst segment | apartments for rent 17.3%, land for rent 54.3% |
 | Price range | contains the asking price about 80% of the time |
 | Method | average of LightGBM and a graph neural network |
 
@@ -35,20 +35,27 @@ Contents: [Method](#method) · [Accuracy](#accuracy) · [Data](#data) · [Limita
 Ads from the portals use different words for the same thing, so certificates, furnishing and place
 names are first mapped to one vocabulary. Then `clean.py` removes duplicates and implausible prices,
 and corrects rents that are labelled monthly but are clearly yearly. An ad that appears on two portals
-is counted once. All rents are stored per year.
+is counted once. All rents are stored per year. If the price field of an ad equals the price per m² or per are
+quoted in its text, it is multiplied by the area (43 land ads).
 
-### 2. Describe each property with 80 features
+**Locations from the ad text.** Most ads give only a district or village point. `geo/names.py` looks for estate,
+building and street names from Overture Maps in the text, and moves the ad there if the name points to one place nearby.
+About 8,500 ads were moved. On ads with a known pin, the median distance to the true place fell from about 1.4 km to 0.6 km
+where only the district was known.
+
+### 2. Describe each property with 86 features
 
 | Group | Examples | Source |
 |---|---|---|
 | Property | land and building area, bedrooms, floors, electricity, certificate, furnishing | listing |
-| From the ad text | road access, condition, corner lot, gated cluster, pool, frontage, building age | keyword rules in `rules.py` |
+| From the ad text | road access, condition, corner lot, gated cluster, pool, frontage, building age, farmland, luxury finish, beachfront, subsidised | keyword rules in `rules.py` and `adtext.py` |
 | Nearby places | distance to schools, hospitals, malls, stations; number of shops and offices within 1 and 3 km | OpenStreetMap |
 | Access | nearest road class, distance to main roads, toll gates and the city centre | OpenStreetMap |
 | Growth | built-up area 1985-2015, building growth 2016-2023 | satellite: WSF-Evolution, Google Open Buildings |
 | People and income | population density and growth, relative wealth, night lights, 2026 minimum wage | WorldPop, Meta, government figures |
 | Official land value | zone value at the point and around it | Jakarta only (ZNT, the official land value zones) |
 | Neighbourhood price | median price per m² of the 15 nearest listings of the same type, never including itself | listings |
+| Estate price | median price per m² of other ads that name the same estate or building | listings |
 
 ### 3. Two models that work differently
 
@@ -75,7 +82,7 @@ The "price drivers" shown in the app come from the LightGBM half only.
 Asking prices hardly react to flood risk. Among ads within the same 5 km square, those in a river flood
 zone are not measurably cheaper (+2.5%, 95% interval -2.2% to +7.4%), and those in neighbourhoods surveyed
 as flood prone differ by -1.0% (-5.0% to +3.2%). Adding 24 hazard and nuisance features did not make the model more
-accurate either (LightGBM alone: 25.3% against 25.4% median error, and 28.9% both ways in new areas).
+accurate either (LightGBM alone, December 2026: 25.3% against 25.4% median error, and 28.9% both ways in new areas).
 
 So the model is left as it is, and the app shows a second price **after risk deduction**:
 
@@ -92,29 +99,49 @@ airport, cemetery and quarry are shown as risks without a deduction. Ads near po
 ### 6. The two main answers
 
 **Is it overpriced?** Enter the asking price and the app places it among similar ads: above 90% of them is
-"overpriced", 75-90% "on the expensive side". On held-out ads these percentages are accurate (90.2% of sale ads
-fall below the predicted 90% mark). As evidence it lists the most similar ads, each also adjusted to the size and location of
+"overpriced", 75-90% "on the expensive side". On held-out ads these percentages are accurate (90.0% of sale ads
+fall below the predicted 90% mark; 88.5% in new areas). As evidence it lists the most similar ads, each also adjusted to the size and location of
 your property, and says what might justify a higher price. It compares with *ads*, which can all be too high.
 
-**How may the value grow?** `outlook.py` compares 18,909 dated sale ads (2020-2026) within the same district,
+**How may the value grow?** `outlook.py` compares 18,921 dated sale ads (2020-2026) within the same district,
 after removing size, quality and access effects:
 
 | | Change per year | Extra per step in local development |
 |---|---:|---:|
 | House | +1.9% | +0.2 points |
-| Apartment | 0.0% | +0.9 points |
-| Shophouse | +0.4% | +0.9 points |
-| Land | +0.8% | +1.0 points |
+| Apartment | +0.3% | +1.2 points |
+| Shophouse | +0.5% | +1.0 points |
+| Land | +1.1% | +1.2 points |
 
 One step is one standard deviation of a score built from new buildings, population and night lights. Across all types, asking
 prices rose faster where development was faster (+0.9 points a year per step, 95% interval 0.3 to 1.6). **For houses
-alone this is not visible** (+0.15, -0.6 to +0.9), and the app says so. In cities left out of the fit, real differences were
+alone this is not visible** (+0.2, -0.6 to +0.9), and the app says so. In an earlier test on cities left out of the fit, real differences were
 0.67 (±0.47) of the predicted ones, so the effect is reduced by that factor. The range shown also includes how much growth
 changed between five-year periods in Bank Indonesia's price index, and is therefore wide: about ±3.6 points a year.
+
+**New toll roads and stations** (under construction or planned, from OpenStreetMap) are listed for information only. After 42 past
+openings, prices within 3 km rose 4.2% more than farther away (95% interval 0.0% to 8.6%), but only 1.1% within 2 km
+(-5.9% to 8.6%). That is too weak to add to the projection. `scripts/projects_effect.py` repeats the measurement.
 
 A price below the estimate is not counted as a gain, because a cheap property often has a hidden reason.
 Rent is shown before costs. This is a projection, not investment advice. `scripts/growth_effect.py` shows the
 underlying measurements.
+
+### 7. Buy or rent, and where
+
+**Buy or rent?** For a home for sale, the app compares what a buyer and a renter own after the chosen number of years. The renter
+puts the same cash into a bank deposit. Down payment, mortgage rate and years can be changed. The defaults:
+
+| Item | Value | Basis |
+|---|---|---|
+| Mortgage | 20% down, 20 years, 11% floating | [BCA, November 2026](https://finansial.bisnis.com/read/20261125/90/2024398/bunga-kpr-floating-november-2026-bca-11-bank-lain-hingga-135); other banks up to 13.5% |
+| Bank deposit | 5.3% before 20% tax | [Bank Indonesia, November 2026](https://keuangan.kontan.co.id/news/bi-catat-bunga-kredit-stabil-suku-bunga-deposito-terus-meningkat) |
+| Transfer tax (BPHTB) | 5% above Rp 80 million | [law 1/2022](https://news.ddtc.co.id/uu-hkpd-revisi-aturan-npoptkp-tanah-dan-atau-bangunan-ini-rinciannya-35545); some regions exempt more |
+| Notary 1%, bank fees 1% of the loan, upkeep 1% and land tax 0.1% a year, agent 2% on sale | | assumptions |
+
+**Opportunity map** (`/opportunity`): values the same reference property in every district with at least five ads, so that
+districts differ by location and not by what is on offer. It can be coloured by projected growth, rent yield or price, and
+filtered by budget, number of ads and hazards.
 
 ## Accuracy
 
@@ -137,8 +164,8 @@ are further away.
 ![Bar chart of median error for LightGBM, the graph network and their average](docs/accuracy-models.svg)
 
 The two models are about equally good alone, but they make different mistakes, so the average beats
-LightGBM by about 0.9 percentage points in both tests (95% intervals: 0.8 to 1.1 and 0.7 to 1.1).
-Graph network training is not exactly repeatable; between runs the gain varied from 0.7 to 0.9 points.
+LightGBM by about 1.1 percentage points in both tests (95% intervals: 0.9 to 1.3 and 0.9 to 1.4).
+Graph network training is not exactly repeatable, so the gain differs a little between runs.
 
 ![Bar chart of median error by property type](docs/accuracy-by-type.svg)
 
@@ -146,10 +173,15 @@ Graph network training is not exactly repeatable; between runs the gain varied f
 
 ![Density charts of estimate against asking price for sale and rent](docs/estimate-vs-asking.svg)
 
+**What the ad text added.** Better locations, estate names and text flags cut the median error from 24.4% to 23.6% on the same
+41,996 ads (95% interval of the change: -1.0 to -0.6 points). Apartments for sale gained most (22.1% to 19.4%), land little
+(37.0% to 36.5%). In new areas the change is not clear (28.0% to 27.8%, -0.4 to +0.1 points). `scripts/ablate_text.py`
+tests each part separately.
+
 The estimates follow asking prices across a very wide span, from tens of millions to more than a
 hundred billion rupiah. At the extremes they lean towards the middle: the cheapest 5%
-of ads are typically estimated 54% (sale) or 63% (rent) too high, and the most expensive 5% are estimated
-35% or 40% too low.
+of ads are typically estimated 51% (sale) or 61% (rent) too high, and the most expensive 5% are estimated
+35% or 39% too low.
 
 ![Bar chart: share of asking prices inside the predicted range, by property type](docs/range-coverage.svg)
 
@@ -158,42 +190,42 @@ of ads are typically estimated 54% (sale) or 63% (rent) too high, and the most e
 
 | | Listings | Median error, random | Within ±20%, random | Median error, new areas | Within ±20%, new areas |
 |---|---:|---:|---:|---:|---:|
-| **For sale, all** | 25,719 | 25.0% | 41% | 28.7% | 36% |
-| House | 10,875 | 20.8% | 48% | 23.6% | 43% |
-| Apartment | 4,419 | 22.1% | 46% | 28.4% | 37% |
-| Shophouse | 4,842 | 28.9% | 36% | 31.3% | 34% |
-| Land | 5,583 | 37.3% | 29% | 42.8% | 25% |
-| **For rent, all** | 16,314 | 23.5% | 44% | 27.0% | 38% |
-| House | 5,669 | 20.8% | 48% | 23.2% | 43% |
-| Apartment | 3,952 | 17.9% | 54% | 24.7% | 41% |
-| Shophouse | 5,036 | 25.9% | 40% | 28.6% | 36% |
-| Land | 1,657 | 56.8% | 17% | 58.8% | 16% |
+| **For sale, all** | 25,723 | 24.1% | 43% | 28.5% | 36% |
+| House | 10,875 | 20.4% | 49% | 23.8% | 43% |
+| Apartment | 4,419 | 19.4% | 51% | 27.3% | 38% |
+| Shophouse | 4,842 | 28.8% | 36% | 31.1% | 34% |
+| Land | 5,587 | 36.5% | 29% | 41.5% | 25% |
+| **For rent, all** | 16,314 | 22.8% | 45% | 26.8% | 39% |
+| House | 5,669 | 20.6% | 49% | 22.8% | 45% |
+| Apartment | 3,952 | 17.3% | 56% | 23.2% | 44% |
+| Shophouse | 5,036 | 25.7% | 40% | 29.3% | 36% |
+| Land | 1,657 | 54.3% | 18% | 59.8% | 16% |
 
 </details>
 
 ### Compared with seized and auctioned property
 
-Because ads can be overpriced, a sample of 2,772 seized properties with an ad within 5 km was compared with
+Because ads can be overpriced, a sample of 2,768 seized properties with an ad within 5 km was compared with
 the model (collected December 2026, never used for training). The number is the price divided by the
 model's estimate before any risk deduction.
 
 | Price | Properties | Median | 95% interval |
 |---|---:|---:|---:|
-| Highest bid, state auction | 592 | 0.37 | 0.35 to 0.40 |
-| Current price, all sources (almost all auction reserves) | 2,180 | 0.57 | 0.55 to 0.58 |
-| Direct sale by a bank: CIMB Niaga | 25 | 1.04 | 0.84 to 1.18 |
-| Direct sale by a bank: banks on Rumah123 | 46 | 0.81 | 0.60 to 0.92 |
-| Direct sale by a bank: Bank Jatim, located by district only | 101 | 0.65 | 0.57 to 0.79 |
+| Highest bid, state auction | 590 | 0.39 | 0.37 to 0.41 |
+| Current price, all sources (almost all auction reserves) | 2,178 | 0.59 | 0.57 to 0.61 |
+| Direct sale by a bank: CIMB Niaga | 25 | 1.04 | 0.79 to 1.10 |
+| Direct sale by a bank: banks on Rumah123 | 46 | 0.76 | 0.66 to 0.97 |
+| Direct sale by a bank: Bank Jatim, located by district only | 100 | 0.70 | 0.55 to 0.89 |
 
-The two rank properties in a similar order (rank correlation 0.74). The gap is not simply the model's
+The two rank properties in a similar order (rank correlation 0.75). The gap is not simply the model's
 error: auctions are forced sales, reserves are cut when nobody bids, and these buildings are often occupied
 or in poor condition, which the data does not show. Building area is also unknown for most sold houses;
-where it is known, sold houses have a median of 0.40 (38 properties). Only 993 of 6,561 closed lots
+where it is known, sold houses have a median of 0.42 (38 properties). Only 993 of 6,561 closed lots
 had a bid, usually at the reserve price. Direct sales are the closest to a normal sale, but there are few
 of them and the banks differ. `scripts/compare_seized.py` repeats the comparison.
 
 For sales, the app therefore shows three prices side by side: the asking price in ads, a rough direct-sale price
-(houses 0.88 and shophouses 0.89 of the estimate) and the usual auction range. Where fewer than 15 properties
+(houses 0.85 and shophouses 0.95 of the estimate) and the usual auction range. Where fewer than 15 properties
 are known, such as direct sales of land and apartments, it says so instead of giving a number. The shares are
 fixed values in `benchmarks.py` and should be measured again after retraining.
 
@@ -225,8 +257,9 @@ never used to measure accuracy.
   500 km² and ignores embankments. Local surveys fill that gap in parts of Jakarta, Bekasi and
   Semarang; elsewhere, street flooding after rain is not known.
 - **Growth is measured from ads, not resales.** Few ads date from before 2023, old ads that are still online may be
-  the overpriced ones, and new roads or projects that are only planned are not known to the model.
-- **Land is hard.** The median error is 37% for sale and 57% for rent. Zoning, road frontage and land
+  the overpriced ones, and planned roads or railways are listed but do not
+  change the projection.
+- **Land is hard.** The median error is 36.5% for sale and 54.3% for rent. Zoning, road frontage and land
   status matter a lot, but ads rarely state them.
 - **Locations are approximate.** Most ads only name a village or district, so two streets in the same
   village can get the same location.
@@ -257,9 +290,11 @@ The web app needs a trained model, so run these steps in order:
 | 2. Collect | `hargawajar crawl --limit 6000` | listing details in `data/listings.sqlite`; run again to continue |
 | 3. Population | `hargawajar worldpop` | WorldPop 1 km grid |
 | 4. Places and roads | put `indonesia-latest.osm.pbf` from Geofabrik in `data/reference/`, then `hargawajar osm` | local index |
+| | `python -m hargawajar.geo.names` and `python -m hargawajar.geo.projects` | place names (needs Overture Maps from `scripts/lake/`) and new roads and railways |
 | 5. Features | `hargawajar features` | `data/features.parquet` |
 | 6. Train | `hargawajar train` | both models and their test results in `data/model/` |
 | | `python -m hargawajar.outlook` | refits only the growth projection (also part of step 6) |
+| | `python -m hargawajar.opportunity` | rebuilds only the opportunity map (also part of step 6) |
 | 7. Web app | `hargawajar serve` | http://127.0.0.1:8000 |
 
 - `hargawajar status` shows what has been collected.
@@ -276,8 +311,9 @@ The web app needs a trained model, so run these steps in order:
 | Path | Purpose |
 |---|---|
 | `src/hargawajar/scrape/` | one adapter per portal |
-| `src/hargawajar/clean.py`, `sources.py`, `rules.py` | cleaning, merging portals, reading ad text |
-| `src/hargawajar/geo/` | location features |
+| `src/hargawajar/clean.py`, `sources.py`, `rules.py`, `adtext.py` | cleaning, merging portals, reading ad text |
+| `src/hargawajar/geo/` | location features, place names, new projects |
+| `src/hargawajar/outlook.py`, `opportunity.py`, `buyrent.py` | growth projection, opportunity map, buy or rent |
 | `src/hargawajar/model/` | LightGBM, graph network, evaluation, prediction |
 | `src/hargawajar/api.py`, `web/` | web app |
 | `scripts/` | experiments, README figures, data downloads |

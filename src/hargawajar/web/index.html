@@ -84,7 +84,7 @@
 <body>
 <aside>
   <h1>Fair <span>Price</span> Indonesia</h1>
-  <p class="lede">Fair price estimates for property in Indonesia. Click a location on the map, fill in the details, and see whether the price is too high and how the value may grow.</p>
+  <p class="lede">Fair price estimates for property in Indonesia. Click a location on the map, fill in the details, and see whether the price is too high and how the value may grow. <a href="/opportunity">Compare districts on the opportunity map</a></p>
 
   <form id="form">
     <div class="seg" role="radiogroup" aria-label="Transaction type">
@@ -116,6 +116,8 @@
       <div class="field" data-for="house apartment shophouse"><label for="furnishing">Furnishing</label><select id="furnishing"><option value="">Not sure</option></select></div>
     </div>
 
+    <div class="field" style="margin-top:10px"><label for="estate">Estate or building name (optional, improves the estimate)</label><input id="estate" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Kalibata City"></div>
+
     <details class="more">
       <summary>More details (optional)</summary>
       <div class="grid">
@@ -139,6 +141,10 @@
         <label data-for="house land"><input type="checkbox" id="in_cluster"> In a gated cluster</label>
         <label data-for="house apartment"><input type="checkbox" id="pool"> Private pool</label>
         <label><input type="checkbox" id="leasehold"> Leasehold</label>
+        <label data-for="house apartment shophouse"><input type="checkbox" id="premium"> Premium finish</label>
+        <label data-for="land"><input type="checkbox" id="farmland"> Farmland (rice field, garden)</label>
+        <label data-for="house land"><input type="checkbox" id="beachfront"> Beachfront</label>
+        <label data-for="house"><input type="checkbox" id="subsidised"> Subsidised housing</label>
       </div>
     </details>
     <button id="go" type="submit">Estimate fair price</button>
@@ -154,6 +160,7 @@
     <h3>Estimated price in ads</h3>
     <div class="price" id="mid"></div>
     <div class="sub" id="perm2"></div>
+    <div class="sub" id="estate-note"></div>
     <div class="range"><i></i></div>
     <div class="ends"><span id="low"></span><span id="high"></span></div>
     <div class="sub" id="acc"></div>
@@ -174,6 +181,21 @@
       <h3>Compared with other places within 40 km</h3>
       <table><thead><tr><th>District</th><th>Price growth</th><th>Typical price/m²</th></tr></thead><tbody id="places"></tbody></table>
       <div class="sub" id="grow-note"></div>
+      <div id="projects-box"><h3>New roads and rail nearby</h3><ul class="why" id="projects"></ul>
+      <div class="sub">From OpenStreetMap; opening dates are often delayed. Not included in the growth above: near 25 past openings, ads rose about 4% more than ads further away (range 0% to 9%), but not more for the closest ones, so the effect is not certain.</div></div>
+    </div>
+
+    <div class="card" id="br">
+      <h2>3. Buy or rent?</h2>
+      <div class="verdict" id="br-verdict"></div>
+      <div class="sub" id="br-sub"></div>
+      <div class="grid" style="margin-top:10px">
+        <div class="field"><label for="br-down">Down payment (%)</label><input id="br-down" type="number" min="0" max="100" step="5" value="20"></div>
+        <div class="field"><label for="br-rate">Mortgage rate (% a year)</label><input id="br-rate" type="number" min="0" max="50" step="0.25" value="11"></div>
+        <div class="field"><label for="br-years">Mortgage length (years)</label><input id="br-years" type="number" min="1" max="30" step="1" value="20"></div>
+      </div>
+      <ul class="why" id="br-why"></ul>
+      <div class="sub">Includes purchase tax (5% above Rp 80 million), fees, upkeep of 1% a year, property tax, and tax and agent fees when selling. The renter keeps the same cash in a deposit at 4.2% after tax and pays 2.8% more rent each year.</div>
     </div>
 
     <div id="bench-box">
@@ -229,6 +251,7 @@ map.on("click", e => {
   $("pin").append(b);
 });
 
+function choose(latlng) { map.fire("click", {latlng: L.latLng(latlng)}); }
 function syncFields() {
   const pt = document.querySelector("input[name=property_type]:checked").value;
   document.querySelectorAll(".field[data-for], .checks label[data-for]").forEach(f => {
@@ -237,6 +260,11 @@ function syncFields() {
 }
 document.querySelectorAll("input[name=property_type]").forEach(r => r.addEventListener("change", syncFields));
 syncFields();
+const given = new URLSearchParams(location.search);      // links from the opportunity map
+if (given.has("lat") && given.has("lon") && isFinite(given.get("lat")) && isFinite(given.get("lon"))) {
+  map.setView([+given.get("lat"), +given.get("lon")], 13); choose([+given.get("lat"), +given.get("lon")]);
+  const t = $("pt-" + given.get("type")); if (t) { t.checked = true; syncFields(); }
+}
 const digits = () => Number($("asking").value.replace(/\D/g, "")) || null;
 function syncAsking() {
   const rent = $("lt-rent").checked;
@@ -272,6 +300,7 @@ $("form").addEventListener("submit", async ev => {
     road_access: sel("road_access"), condition: sel("condition"), usage: sel("usage"),
     year_built: num("year_built"), frontage_m: num("frontage_m"),
     corner_lot: chk("corner_lot"), in_cluster: chk("in_cluster"), pool: chk("pool"), leasehold: chk("leasehold"),
+    premium: chk("premium"), farmland: chk("farmland"), beachfront: chk("beachfront"), subsidised: chk("subsidised"), estate: $("estate").value.trim() || null,
   };
   if (!body.land_area && !body.building_area) { $("error").textContent = "Enter the land area or the building area."; return; }
   $("go").disabled = true; $("go").textContent = "Estimating…";
@@ -302,6 +331,7 @@ function render(d) {
   $("result").style.display = "block";
   $("conf").textContent = d.confidence + " confidence"; $("conf").className = "badge " + d.confidence;
   $("mid").textContent = rp(d.mid) + per;
+  $("estate-note").textContent = d.estate ? `Uses ${d.estate.ads} ads in ${d.estate.name.replace(/\b\w/g, c => c.toUpperCase())}, median ${rp(d.estate.median_ppm2)} per m².` : d.input && d.input.estate ? "No ads were found for that estate or building name, so it was not used." : "";
   $("perm2").textContent = d.per_m2 ? rp(d.per_m2) + " per m² of " + d.area_basis + per : "";
   $("low").textContent = rp(d.low); $("high").textContent = rp(d.high);
   const a = d.segment_accuracy;
@@ -343,6 +373,29 @@ function render(d) {
     $("places").replaceChildren(...o.faster_places.map(place), row("This location", o.rate, rp(d.per_m2), true), ...o.slower_places.slice().reverse().map(place));
     $("grow-note").textContent = o.score_matters ? "Prices of this property type did rise faster in fast-developing areas. The differences between places are still uncertain."
       : "Caution: for this property type, past ads do not clearly show faster price growth in fast-developing areas. The differences between places above are small and uncertain.";
+  }
+
+  $("projects-box").style.display = d.projects.length ? "" : "none";
+  list("projects", d.projects.map(x => `${x.name || "Unnamed " + x.kind}${x.name && !x.name.toLowerCase().includes(x.kind.split(" ")[0].toLowerCase()) ? " (" + x.kind + ")" : ""}, ${x.status}, ${km(x.km)} away`));
+  $("br").style.display = d.buy_or_rent ? "" : "none";
+  if (d.buy_or_rent) {
+    const showBr = b => {
+      const [t, cls] = {buy: ["Buying comes out ahead", "ok"], rent: ["Renting comes out ahead", "warn"], close: ["Too close to call", ""]}[b.verdict];
+      $("br-verdict").textContent = t; $("br-verdict").className = "verdict " + cls;
+      const side = v => (v >= 0 ? "buyer" : "renter") + " ahead by " + rp(Math.abs(v));
+      $("br-sub").textContent = `After ${b.years} years: ${side(b.advantage)} (from ${side(b.advantage_low)} with low growth, to ${side(b.advantage_high)} with high growth).`;
+      list("br-why", [`Cash needed to buy: ${rp(b.upfront)}. Mortgage: ${rp(b.monthly)} a month; rent for a similar home: about ${rp(b.yearly_rent / 12)} a month.`,
+        `Buying only wins if the value grows by more than ${p1(b.break_even_growth)} a year for ${b.years} years. The projection is ${p1(o.rate)}.`]);
+    };
+    const ask = async () => {
+      const mine = ask.n = (ask.n || 0) + 1, body = {price: o.paid, value: o.start, yearly_rent: o.yearly_rent, growth: [o.rate_low, o.rate, o.rate_high], years: o.years,
+        down: Number($("br-down").value) / 100, loan_rate: Number($("br-rate").value) / 100, loan_years: Math.round(Number($("br-years").value))};
+      const r = await fetch("/api/buy-or-rent", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).catch(() => null);
+      if (mine !== ask.n) return;
+      if (r && r.ok) showBr(await r.json()); else $("br-sub").textContent = "Check the mortgage details.";
+    };
+    for (const id of ["br-down", "br-rate", "br-years"]) $(id).onchange = ask;
+    if ($("br-down").value === "20" && $("br-rate").value === "11" && $("br-years").value === "20") showBr(d.buy_or_rent); else ask();
   }
 
   const bn = $("bench"); bn.replaceChildren();

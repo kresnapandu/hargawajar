@@ -8,8 +8,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from .buyrent import report
 from .explain import explain
 from .model.predict import get_valuer
+from .opportunity import for_type
 
 app = FastAPI(title="hargawajar")
 WEB = Path(__file__).parent / "web"
@@ -37,6 +39,11 @@ class Query(BaseModel):
     leasehold: bool = False
     year_built: int | None = Field(default=None, ge=1900, le=2030)
     frontage_m: float | None = Field(default=None, gt=0, le=200)
+    farmland: bool = False
+    premium: bool = False
+    beachfront: bool = False
+    subsidised: bool = False
+    estate: str | None = Field(default=None, max_length=80)
     asking_price: float | None = Field(default=None, gt=0, le=1e14)   # per year for rent
     years: int = Field(default=5, ge=1, le=10)
     explain: bool = True
@@ -45,6 +52,37 @@ class Query(BaseModel):
 @app.get("/")
 def index():
     return FileResponse(WEB / "index.html")
+
+
+@app.get("/opportunity")
+def opportunity():
+    return FileResponse(WEB / "opportunity.html")
+
+
+@app.get("/api/opportunity/{kind}")
+def opportunities(kind: Literal["house", "apartment", "shophouse", "land"]):
+    try:
+        return for_type(kind)
+    except FileNotFoundError:
+        raise HTTPException(503, "The opportunity map has not been built. Run `python -m hargawajar.opportunity`.")
+
+
+class BuyRent(BaseModel):
+    price: float = Field(gt=0, le=1e14)
+    value: float = Field(gt=0, le=1e14)
+    yearly_rent: float = Field(ge=0, le=1e13)
+    growth: tuple[float, float, float]
+    years: int = Field(default=5, ge=1, le=10)
+    down: float = Field(default=0.2, ge=0, le=1)
+    loan_rate: float = Field(default=0.11, ge=0, le=0.5)
+    loan_years: int = Field(default=20, ge=1, le=30)
+
+
+@app.post("/api/buy-or-rent")
+def buy_or_rent(q: BuyRent):
+    if not all(-0.5 < g < 0.5 for g in q.growth):
+        raise HTTPException(422, "Growth must be between -50% and 50% a year.")
+    return report(**q.model_dump())
 
 
 @app.get("/api/meta")

@@ -13,7 +13,7 @@ from ..geo.socio import FEATURE_NAMES as SOCIO_FEATURES
 
 QUANTILES = (0.1, 0.5, 0.9)
 K_NEIGHBORS = 15
-NB_FEATURES = ["nb_logppm2", "nb_dist_km", "nb_n5km"]
+NB_FEATURES = ["nb_logppm2", "nb_dist_km", "nb_n5km", "name_logppm2", "name_n"]
 NUMERIC = (
     ["land_area", "building_area", "bedrooms", "bathrooms", "floors", "electricity",
      "lat", "lon", "posted_year", "pop_density", "pop_density_area", "min_wage", "dist_city_center_km"]
@@ -27,6 +27,25 @@ FEATURES = NUMERIC + CATEGORICAL
 def _xy(lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
     """Simple flat projection (km); good enough for neighbour search within tens of km."""
     return np.column_stack([lat * 111.0, lon * 111.0 * np.cos(np.radians(lat))])
+
+
+def name_features(ref: pd.DataFrame, query: pd.DataFrame, *, leave_one_out: bool) -> pd.DataFrame:
+    """Median log price/m2 of the ads of the same type in the same estate or building (`place_key`), and their number."""
+    out = pd.DataFrame({"name_logppm2": np.nan, "name_n": 0.0}, index=query.index)
+    if "place_key" not in ref or "place_key" not in query:
+        return out
+    cols = ["property_type", "city", "place_key"]
+    r = ref[ref["place_key"].notna()]
+    groups = {k: (g.index.to_numpy(), np.log(g["ppm2"].to_numpy(float))) for k, g in r.groupby(cols)}
+    q = query[query["place_key"].notna()]
+    for i, *k in q[cols].itertuples(name=None):
+        hit = groups.get(tuple(k))
+        if hit is None:
+            continue
+        v = hit[1][hit[0] != i] if leave_one_out else hit[1]
+        if len(v):
+            out.at[i, "name_logppm2"], out.at[i, "name_n"] = np.median(v), len(v)
+    return out
 
 
 def neighbor_features(ref: pd.DataFrame, query: pd.DataFrame, *, leave_one_out: bool) -> pd.DataFrame:
@@ -57,6 +76,8 @@ def neighbor_features(ref: pd.DataFrame, query: pd.DataFrame, *, leave_one_out: 
         out.loc[q.index, "nb_logppm2"] = np.median(logp[idx], axis=1)
         out.loc[q.index, "nb_dist_km"] = dist.mean(axis=1)
         out.loc[q.index, "nb_n5km"] = (dist <= 5.0).sum(axis=1)
+    names = name_features(ref, query, leave_one_out=leave_one_out)
+    out[names.columns] = names
     return out
 
 

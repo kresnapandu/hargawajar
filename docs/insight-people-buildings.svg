@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-label="More people, few new buildings: no clear price boost. Yearly change in asking price for four kinds of district. If scarcity drove prices, the top row would lead everywhere.">
+<style>text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}@keyframes in{from{opacity:0}}.i{animation:in .7s ease-out both}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect x="0.5" y="0.5" width="919" height="469" rx="14" fill="#ffffff" stroke="#e1e4e8"/>
+<text x="32.0" y="42.0" font-size="20" fill="#191919" text-anchor="start" font-weight="650" >More people, few new buildings: no clear price boost</text>
+<text x="32.0" y="66.0" font-size="13.5" fill="#666666" text-anchor="start" font-weight="400" >Yearly change in asking price for four kinds of district. If scarcity drove prices, the top row would lead everywhere.</text>
+<rect x="24.0" y="134.0" width="872.0" height="66.0" rx="10" fill="#fff4ed" />
+<circle cx="48.0" cy="151.0" r="4.0" fill="#f47230" />
+<path d="M42,167v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<circle cx="65.0" cy="151.0" r="4.0" fill="#f47230" />
+<path d="M59,167v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<circle cx="82.0" cy="151.0" r="4.0" fill="#f47230" />
+<path d="M76,167v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<path d="M106,157L114,148L122,157V167H106z" fill="#257de0"/>
+<path d="M127,157L135,148L143,157V167H127z" fill="#d9dee5"/>
+<path d="M148,157L156,148L164,157V167H148z" fill="#d9dee5"/>
+<text x="40.0" y="188.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400" >scarce: many arrive, little is built</text>
+<circle cx="48.0" cy="219.0" r="4.0" fill="#f47230" />
+<path d="M42,235v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<circle cx="65.0" cy="219.0" r="4.0" fill="#f47230" />
+<path d="M59,235v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<circle cx="82.0" cy="219.0" r="4.0" fill="#f47230" />
+<path d="M76,235v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<path d="M106,225L114,216L122,225V235H106z" fill="#257de0"/>
+<path d="M127,225L135,216L143,225V235H127z" fill="#257de0"/>
+<path d="M148,225L156,216L164,225V235H148z" fill="#257de0"/>
+<text x="40.0" y="256.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400" >booming: both grow fast</text>
+<circle cx="48.0" cy="287.0" r="4.0" fill="#f47230" />
+<path d="M42,303v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<circle cx="65.0" cy="287.0" r="4.0" fill="#d9dee5" />
+<path d="M59,303v-4a6,6 0 0 1 12,0v4z" fill="#d9dee5"/>
+<circle cx="82.0" cy="287.0" r="4.0" fill="#d9dee5" />
+<path d="M76,303v-4a6,6 0 0 1 12,0v4z" fill="#d9dee5"/>
+<path d="M106,293L114,284L122,293V303H106z" fill="#257de0"/>
+<path d="M127,293L135,284L143,293V303H127z" fill="#257de0"/>
+<path d="M148,293L156,284L164,293V303H148z" fill="#257de0"/>
+<text x="40.0" y="324.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400" >ample: much is built, few arrive</text>
+<circle cx="48.0" cy="355.0" r="4.0" fill="#f47230" />
+<path d="M42,371v-4a6,6 0 0 1 12,0v4z" fill="#f47230"/>
+<circle cx="65.0" cy="355.0" r="4.0" fill="#d9dee5" />
+<path d="M59,371v-4a6,6 0 0 1 12,0v4z" fill="#d9dee5"/>
+<circle cx="82.0" cy="355.0" r="4.0" fill="#d9dee5" />
+<path d="M76,371v-4a6,6 0 0 1 12,0v4z" fill="#d9dee5"/>
+<path d="M106,361L114,352L122,361V371H106z" fill="#257de0"/>
+<path d="M127,361L135,352L143,361V371H127z" fill="#d9dee5"/>
+<path d="M148,361L156,352L164,361V371H148z" fill="#d9dee5"/>
+<text x="40.0" y="392.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400" >quiet: both grow slowly</text>
+<text x="290.0" y="112.0" font-size="14.5" fill="#191919" text-anchor="start" font-weight="650" >All types</text>
+<line x1="332.9" y1="126.0" x2="332.9" y2="408.0" stroke="#9aa3ad" stroke-width="1.5" />
+<text x="332.9" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >0</text>
+<line x1="418.6" y1="126.0" x2="418.6" y2="408.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="418.6" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >+4%</text>
+<line x1="354.5" y1="171.0" x2="424.0" y2="171.0" stroke="#191919" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.15s"/>
+<circle cx="389.2" cy="171.0" r="7.0" fill="#191919" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.15s"/>
+<text x="389.2" y="157.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+2.6%</text>
+<line x1="360.9" y1="239.0" x2="432.0" y2="239.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.27s"/>
+<circle cx="396.5" cy="239.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.27s"/>
+<text x="396.5" y="225.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+3.0%</text>
+<line x1="333.6" y1="307.0" x2="398.8" y2="307.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.39s"/>
+<circle cx="366.2" cy="307.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.39s"/>
+<text x="366.2" y="293.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+1.6%</text>
+<line x1="310.5" y1="375.0" x2="353.7" y2="375.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.51s"/>
+<circle cx="332.1" cy="375.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.51s"/>
+<text x="332.1" y="361.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">0.0%</text>
+<text x="480.0" y="112.0" font-size="14.5" fill="#191919" text-anchor="start" font-weight="650" >Houses</text>
+<line x1="522.9" y1="126.0" x2="522.9" y2="408.0" stroke="#9aa3ad" stroke-width="1.5" />
+<text x="522.9" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >0</text>
+<line x1="608.6" y1="126.0" x2="608.6" y2="408.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="608.6" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >+4%</text>
+<line x1="525.0" y1="171.0" x2="609.1" y2="171.0" stroke="#191919" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.25s"/>
+<circle cx="567.0" cy="171.0" r="7.0" fill="#191919" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.25s"/>
+<text x="567.0" y="157.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+2.1%</text>
+<line x1="538.6" y1="239.0" x2="612.2" y2="239.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.37s"/>
+<circle cx="575.4" cy="239.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.37s"/>
+<text x="575.4" y="225.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+2.5%</text>
+<line x1="530.3" y1="307.0" x2="600.5" y2="307.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.49s"/>
+<circle cx="565.4" cy="307.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.49s"/>
+<text x="565.4" y="293.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+2.0%</text>
+<line x1="536.5" y1="375.0" x2="584.6" y2="375.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.61s"/>
+<circle cx="560.6" cy="375.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.61s"/>
+<text x="560.6" y="361.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+1.8%</text>
+<text x="675.0" y="112.0" font-size="14.5" fill="#191919" text-anchor="start" font-weight="650" >Land</text>
+<line x1="699.8" y1="126.0" x2="699.8" y2="408.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="699.8" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >-5%</text>
+<line x1="741.1" y1="126.0" x2="741.1" y2="408.0" stroke="#9aa3ad" stroke-width="1.5" />
+<text x="741.1" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >0</text>
+<line x1="782.4" y1="126.0" x2="782.4" y2="408.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="782.4" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >+5%</text>
+<line x1="823.7" y1="126.0" x2="823.7" y2="408.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="823.7" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >+10%</text>
+<line x1="763.1" y1="171.0" x2="852.0" y2="171.0" stroke="#191919" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.35s"/>
+<circle cx="807.6" cy="171.0" r="7.0" fill="#191919" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.35s"/>
+<text x="807.6" y="157.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+8.0%</text>
+<line x1="731.9" y1="239.0" x2="800.0" y2="239.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.47s"/>
+<circle cx="765.9" cy="239.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.47s"/>
+<text x="765.9" y="225.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+3.0%</text>
+<line x1="685.8" y1="307.0" x2="819.1" y2="307.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.59s"/>
+<circle cx="752.4" cy="307.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.59s"/>
+<text x="752.4" y="293.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">+1.4%</text>
+<line x1="691.7" y1="375.0" x2="753.9" y2="375.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.71s"/>
+<circle cx="722.8" cy="375.0" r="7.0" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.71s"/>
+<text x="722.8" y="361.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="650" style="paint-order:stroke" stroke="#fff" stroke-width="5">-2.2%</text>
+<text x="32.0" y="454.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400" >Lines: 95% range; land has its own scale. People: official arrivals minus departures, early 2020. Buildings: satellite count, 2016-2023.</text>
+</svg>

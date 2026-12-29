@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-label="Between cities, the pattern even turns around. Official price index for new houses (Bank Indonesia) against how fast each city is built up">
+<style>text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}@keyframes in{from{opacity:0}}.i{animation:in .7s ease-out both}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect x="0.5" y="0.5" width="919" height="499" rx="14" fill="#ffffff" stroke="#e1e4e8"/>
+<text x="32.0" y="42.0" font-size="20" fill="#191919" text-anchor="start" font-weight="650" >Between cities, the pattern even turns around</text>
+<text x="32.0" y="66.0" font-size="13.5" fill="#666666" text-anchor="start" font-weight="400" >Official price index for new houses (Bank Indonesia) against how fast each city is built up</text>
+<line x1="90.0" y1="410.0" x2="880.0" y2="410.0" stroke="#9aa3ad" stroke-width="1.0" />
+<text x="80.0" y="414.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" >0%</text>
+<line x1="90.0" y1="354.4" x2="880.0" y2="354.4" stroke="#e6e6e6" stroke-width="1.0" />
+<text x="80.0" y="358.4" font-size="12" fill="#666666" text-anchor="end" font-weight="400" >0.5%</text>
+<line x1="90.0" y1="298.9" x2="880.0" y2="298.9" stroke="#e6e6e6" stroke-width="1.0" />
+<text x="80.0" y="302.9" font-size="12" fill="#666666" text-anchor="end" font-weight="400" >1%</text>
+<line x1="90.0" y1="243.3" x2="880.0" y2="243.3" stroke="#e6e6e6" stroke-width="1.0" />
+<text x="80.0" y="247.3" font-size="12" fill="#666666" text-anchor="end" font-weight="400" >1.5%</text>
+<line x1="90.0" y1="187.8" x2="880.0" y2="187.8" stroke="#e6e6e6" stroke-width="1.0" />
+<text x="80.0" y="191.8" font-size="12" fill="#666666" text-anchor="end" font-weight="400" >2%</text>
+<line x1="90.0" y1="132.2" x2="880.0" y2="132.2" stroke="#e6e6e6" stroke-width="1.0" />
+<text x="80.0" y="136.2" font-size="12" fill="#666666" text-anchor="end" font-weight="400" >2.5%</text>
+<text x="158.7" y="430.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >1%</text>
+<text x="330.4" y="430.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >1.5%</text>
+<text x="502.2" y="430.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >2%</text>
+<text x="673.9" y="430.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >2.5%</text>
+<text x="845.7" y="430.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >3%</text>
+<text x="485.0" y="454.0" font-size="12.5" fill="#666666" text-anchor="middle" font-weight="400" >growth of built-up area per year, 2016-2023</text>
+<text x="90.0" y="98.0" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400" >price change per year since 2016</text>
+<line x1="124.3" y1="165.2" x2="828.5" y2="342.6" stroke="#257de0" stroke-width="14" opacity=".1" stroke-linecap="round"/>
+<circle cx="138.7" cy="182.0" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.10s"/>
+<text x="138.7" y="203.0" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Bandung</text>
+<circle cx="147.6" cy="175.3" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.17s"/>
+<text x="158.6" y="171.3" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Surabaya</text>
+<circle cx="155.2" cy="138.1" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.24s"/>
+<text x="166.2" y="143.1" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Medan</text>
+<circle cx="230.2" cy="214.0" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.31s"/>
+<text x="241.2" y="219.0" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Makassar</text>
+<circle cx="318.6" cy="191.5" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.38s"/>
+<text x="329.6" y="196.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Yogyakarta</text>
+<circle cx="359.3" cy="283.8" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.45s"/>
+<text x="359.3" y="304.8" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Bandar Lampung</text>
+<circle cx="426.7" cy="175.4" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.52s"/>
+<text x="426.7" y="162.4" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Pontianak</text>
+<circle cx="429.2" cy="247.0" r="7.0" fill="#fff" stroke="#257de0" stroke-width="2" class="i" style="animation-delay:0.59s"/>
+<text x="440.2" y="252.0" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Greater Jakarta (from 2022)</text>
+<circle cx="466.0" cy="278.6" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.66s"/>
+<text x="455.0" y="283.6" font-size="12.5" fill="#191919" text-anchor="end" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Palembang</text>
+<circle cx="467.1" cy="179.4" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.73s"/>
+<text x="480.1" y="184.4" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Manado</text>
+<circle cx="530.2" cy="347.3" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.80s"/>
+<text x="530.2" y="368.3" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Denpasar</text>
+<circle cx="581.9" cy="305.7" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.87s"/>
+<text x="581.9" y="326.7" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Semarang</text>
+<circle cx="616.4" cy="271.8" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.94s"/>
+<text x="616.4" y="258.8" font-size="12.5" fill="#191919" text-anchor="middle" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Batam</text>
+<circle cx="649.2" cy="277.6" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:1.01s"/>
+<text x="660.2" y="282.6" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Padang</text>
+<circle cx="799.9" cy="331.9" r="7.0" fill="#257de0" stroke="#fff" stroke-width="2" class="i" style="animation-delay:1.08s"/>
+<text x="810.9" y="336.9" font-size="12.5" fill="#191919" text-anchor="start" font-weight="400" style="paint-order:stroke" stroke="#fff" stroke-width="5">Balikpapan</text>
+<text x="32.0" y="482.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400" >15 cities, rank correlation -0.69. Few cities, so this is a warning sign and not a proof.</text>
+</svg>

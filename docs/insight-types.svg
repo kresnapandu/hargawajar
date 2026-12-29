@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 372" width="920" height="372" role="img" aria-label="For houses, a growing area makes no visible difference. Yearly change in asking price: slowest-growing third of areas against the fastest-growing third">
+<style>text{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}@keyframes in{from{opacity:0}}.i{animation:in .7s ease-out both}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect x="0.5" y="0.5" width="919" height="371" rx="14" fill="#ffffff" stroke="#e1e4e8"/>
+<text x="32.0" y="42.0" font-size="20" fill="#191919" text-anchor="start" font-weight="650" >For houses, a growing area makes no visible difference</text>
+<text x="32.0" y="66.0" font-size="13.5" fill="#666666" text-anchor="start" font-weight="400" >Yearly change in asking price: slowest-growing third of areas against the fastest-growing third</text>
+<rect x="32.0" y="88.0" width="12.0" height="12.0" rx="3" fill="#8a94a3" />
+<text x="50.0" y="98.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400" >Slowest third</text>
+<rect x="167.6" y="88.0" width="12.0" height="12.0" rx="3" fill="#f47230" />
+<text x="185.6" y="98.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400" >Fastest third</text>
+<line x1="224.0" y1="116.0" x2="224.0" y2="322.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="224.0" y="342.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >-8%</text>
+<line x1="352.0" y1="116.0" x2="352.0" y2="322.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="352.0" y="342.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >-4%</text>
+<line x1="480.0" y1="116.0" x2="480.0" y2="322.0" stroke="#9aa3ad" stroke-width="1.5" />
+<text x="480.0" y="342.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >0</text>
+<line x1="608.0" y1="116.0" x2="608.0" y2="322.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="608.0" y="342.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >+4%</text>
+<line x1="736.0" y1="116.0" x2="736.0" y2="322.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="736.0" y="342.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >+8%</text>
+<line x1="864.0" y1="116.0" x2="864.0" y2="322.0" stroke="#e6e6e6" stroke-width="1" />
+<text x="864.0" y="342.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" >+12%</text>
+<text x="32.0" y="147.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600" >House</text>
+<line x1="501.8" y1="134.0" x2="570.2" y2="134.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.15s"/>
+<circle cx="536.0" cy="134.0" r="6.5" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.15s"/>
+<text x="579.2" y="138.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">+1.8%</text>
+<line x1="490.6" y1="151.0" x2="593.6" y2="151.0" stroke="#f47230" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.25s"/>
+<circle cx="542.1" cy="151.0" r="6.5" fill="#f47230" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.25s"/>
+<text x="602.6" y="155.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">+1.9%</text>
+<text x="32.0" y="197.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600" >Land</text>
+<line x1="329.0" y1="184.0" x2="581.1" y2="184.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.30s"/>
+<circle cx="455.0" cy="184.0" r="6.5" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.30s"/>
+<text x="590.1" y="188.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">-0.8%</text>
+<line x1="526.1" y1="201.0" x2="844.8" y2="201.0" stroke="#f47230" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.40s"/>
+<circle cx="685.4" cy="201.0" r="6.5" fill="#f47230" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.40s"/>
+<text x="853.8" y="205.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">+6.4%</text>
+<text x="32.0" y="247.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600" >Shophouse</text>
+<line x1="332.2" y1="234.0" x2="581.1" y2="234.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.45s"/>
+<circle cx="456.6" cy="234.0" r="6.5" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.45s"/>
+<text x="590.1" y="238.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">-0.7%</text>
+<line x1="375.0" y1="251.0" x2="615.7" y2="251.0" stroke="#f47230" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.55s"/>
+<circle cx="495.4" cy="251.0" r="6.5" fill="#f47230" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.55s"/>
+<text x="624.7" y="255.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">+0.5%</text>
+<text x="32.0" y="297.0" font-size="15" fill="#191919" text-anchor="start" font-weight="600" >Apartment</text>
+<line x1="302.4" y1="284.0" x2="457.9" y2="284.0" stroke="#8a94a3" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.60s"/>
+<circle cx="380.2" cy="284.0" r="6.5" fill="#8a94a3" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.60s"/>
+<text x="466.9" y="288.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">-3.1%</text>
+<line x1="452.5" y1="301.0" x2="563.8" y2="301.0" stroke="#f47230" stroke-width="5" stroke-linecap="round" opacity=".3" class="i" style="animation-delay:0.70s"/>
+<circle cx="508.2" cy="301.0" r="6.5" fill="#f47230" stroke="#fff" stroke-width="2" class="i" style="animation-delay:0.70s"/>
+<text x="572.8" y="305.5" font-size="12.5" fill="#191919" text-anchor="start" font-weight="600" style="paint-order:stroke" stroke="#fff" stroke-width="5">+0.9%</text>
+<text x="32.0" y="362.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400" >Lines: 95% range. For land the two ranges are wide, so that gap is only a hint.</text>
+</svg>

@@ -23,8 +23,20 @@ and which nearby listings it was compared with.
 | Price range | contains the asking price about 80% of the time |
 | Method | average of LightGBM and a graph neural network |
 
-Contents: [Method](#method) · [Accuracy](#accuracy) · [Data](#data) · [Limitations](#limitations) ·
+Contents: [Insights](#insights) · [Method](#method) · [Accuracy](#accuracy) · [Data](#data) · [Limitations](#limitations) ·
 [Run it yourself](#run-it-yourself) · [Licences and crawling rules](#data-licences)
+
+## Insights
+
+**What makes a place expensive is not what makes it rise.** Prices are highest where people, food, offices and malls are. They rose a little
+faster in cheap areas at the edge that are still being built: +3.9% a year in the fastest-growing fifth, against +0.7% elsewhere and about
+2.8% inflation. For houses that difference is not visible.
+
+[![Two maps of Greater Jakarta: house prices are highest in the centre, building growth is highest at the edge](docs/insight-map.svg)](docs/INSIGHTS.md)
+
+[![Dot chart: price difference linked to each location trait, for land and houses](docs/insight-level.svg)](docs/INSIGHTS.md)
+
+**[Read all the insights](docs/INSIGHTS.md)**: price growth by type, the official index, and why "many people, few new buildings" is not a proven signal.
 
 ## Method
 
@@ -259,6 +271,8 @@ never used to measure accuracy.
 - **Growth is measured from ads, not resales.** Few ads date from before 2023, old ads that are still online may be
   the overpriced ones, and planned roads or railways are listed but do not
   change the projection.
+- **Population growth per district is unreliable.** Two WorldPop releases disagree completely, and the older one is one of the seven parts of
+  the growth score ([details](docs/INSIGHTS.md#why-this-is-hard-to-test)).
 - **Land is hard.** The median error is 36.5% for sale and 54.3% for rent. Zoning, road frontage and land
   status matter a lot, but ads rarely state them.
 - **Locations are approximate.** Most ads only name a village or district, so two streets in the same
@@ -302,7 +316,8 @@ The web app needs a trained model, so run these steps in order:
   changing model code, use `hargawajar train --fresh`.
 - The other four portals and the remaining map layers come from the scripts in `scripts/lake/`.
   Features whose data is missing are left empty.
-- `python scripts/readme_figures.py` redraws the charts on this page from your own results.
+- `python scripts/readme_figures.py` redraws the charts on this page from your own results, except the two under Insights
+  (`scripts/insight_figures.py`, see [INSIGHTS.md](docs/INSIGHTS.md#method-and-limits)).
 - With Claude credentials (`ant auth login` or `ANTHROPIC_API_KEY`), the app writes its explanation with
   Claude. Without them it uses a template.
 
